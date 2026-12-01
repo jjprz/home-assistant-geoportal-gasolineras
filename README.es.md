@@ -14,6 +14,8 @@ Sirve para:
 
 Necesita Home Assistant 2026.11 o posterior.
 
+[![Abrir en el Marketplace de tu Home Assistant](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=jjprz&repository=home-assistant-geoportal-gasolineras&category=integration)
+
 1. En Home Assistant, ve a **Ajustes** > **Marketplace**.
 2. Busca **Spain fuel prices** e instálala. Si todavía no aparece, añade este repositorio por su enlace: `https://github.com/jjprz/home-assistant-geoportal-gasolineras`.
 3. Reinicia Home Assistant.
