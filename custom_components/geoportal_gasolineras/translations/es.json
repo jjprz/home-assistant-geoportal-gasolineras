@@ -1,0 +1,299 @@
+{
+  "config": {
+    "abort": {
+      "single_instance_allowed": "Ya está configurado. Solo es posible una configuración."
+    },
+    "error": {
+      "cannot_connect": "No se pudo conectar"
+    },
+    "step": {
+      "user": {
+        "description": "Sigue los precios de gasolineras de España. Después de añadir la integración, añade gasolineras con **Añadir gasolinera** o compara un municipio entero con **Añadir zona**."
+      }
+    }
+  },
+  "config_subentries": {
+    "station": {
+      "abort": {
+        "already_configured": "Esta gasolinera ya está añadida.",
+        "cannot_connect": "No se pudo conectar",
+        "no_stations": "No quedan gasolineras por añadir en este municipio."
+      },
+      "entry_type": "Gasolinera",
+      "error": {
+        "cannot_connect": "No se pudo conectar",
+        "no_stations_nearby": "No quedan gasolineras por añadir a esa distancia.",
+        "station_not_found": "No hay ninguna gasolinera con este código."
+      },
+      "initiate_flow": {
+        "reconfigure": "Reconfigurar gasolinera",
+        "user": "Añadir gasolinera"
+      },
+      "step": {
+        "municipality": {
+          "data": {
+            "municipality_id": "Municipio"
+          },
+          "data_description": {
+            "municipality_id": "Municipio donde está la gasolinera."
+          }
+        },
+        "province": {
+          "data": {
+            "province_id": "Provincia"
+          },
+          "data_description": {
+            "province_id": "Provincia donde está la gasolinera."
+          }
+        },
+        "nearby": {
+          "data": {
+            "province_id": "Provincia",
+            "radius": "Distancia"
+          },
+          "data_description": {
+            "province_id": "Provincia donde está la gasolinera.",
+            "radius": "Distancia máxima desde la ubicación de tu casa."
+          },
+          "title": "Cerca de casa"
+        },
+        "reconfigure": {
+          "data": {
+            "name": "Nombre",
+            "show_on_map": "Mostrar en el mapa"
+          },
+          "data_description": {
+            "name": "Nombre del dispositivo de la gasolinera.",
+            "show_on_map": "Añade la ubicación a los sensores de precio para que salgan en la tarjeta de mapa."
+          }
+        },
+        "station": {
+          "data": {
+            "station_id": "Gasolinera"
+          },
+          "data_description": {
+            "station_id": "Gasolinera cuyos precios quieres seguir."
+          }
+        },
+        "station_code": {
+          "data": {
+            "station_id": "Código de la gasolinera"
+          },
+          "data_description": {
+            "station_id": "Código de la gasolinera; aparece en la web del Geoportal Gasolineras."
+          }
+        },
+        "user": {
+          "description": "Elige una gasolinera de una lista, cerca de tu casa o por su código. Las gasolineras que solo venden a socios o flotas, como las cooperativas, solo se pueden añadir por código.",
+          "menu_options": {
+            "nearby": "Cerca de casa",
+            "province": "Elegir de una lista",
+            "station_code": "Escribir el código"
+          }
+        }
+      }
+    },
+    "zone": {
+      "abort": {
+        "already_configured": "Esta zona ya está añadida.",
+        "cannot_connect": "No se pudo conectar"
+      },
+      "entry_type": "Zona",
+      "initiate_flow": {
+        "user": "Añadir zona"
+      },
+      "step": {
+        "fuel": {
+          "data": {
+            "fuel": "Combustible"
+          },
+          "data_description": {
+            "fuel": "Combustible cuyos precios quieres comparar."
+          }
+        },
+        "municipality": {
+          "data": {
+            "municipality_id": "Municipio"
+          },
+          "data_description": {
+            "municipality_id": "Municipio cuyas gasolineras se comparan."
+          }
+        },
+        "province": {
+          "data": {
+            "province_id": "Provincia"
+          },
+          "data_description": {
+            "province_id": "Provincia del municipio."
+          }
+        }
+      }
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "open": {
+        "name": "Abierta"
+      }
+    },
+    "sensor": {
+      "adblue": {
+        "name": "AdBlue"
+      },
+      "ammonia": {
+        "name": "Amoniaco"
+      },
+      "biodiesel": {
+        "name": "Biodiésel"
+      },
+      "bioethanol": {
+        "name": "Bioetanol"
+      },
+      "compressed_biogas": {
+        "name": "Biogás comprimido"
+      },
+      "compressed_natural_gas": {
+        "name": "Gas natural comprimido"
+      },
+      "diesel_a": {
+        "name": "Gasóleo A"
+      },
+      "diesel_b": {
+        "name": "Gasóleo B"
+      },
+      "diesel_premium": {
+        "name": "Gasóleo Premium"
+      },
+      "gasoline_95_e10": {
+        "name": "Gasolina 95 E10"
+      },
+      "gasoline_95_e25": {
+        "name": "Gasolina 95 E25"
+      },
+      "gasoline_95_e5": {
+        "name": "Gasolina 95 E5"
+      },
+      "gasoline_95_e5_premium": {
+        "name": "Gasolina 95 E5 Premium"
+      },
+      "gasoline_95_e85": {
+        "name": "Gasolina 95 E85"
+      },
+      "gasoline_98_e10": {
+        "name": "Gasolina 98 E10"
+      },
+      "gasoline_98_e5": {
+        "name": "Gasolina 98 E5"
+      },
+      "hydrogen": {
+        "name": "Hidrógeno"
+      },
+      "liquefied_biogas": {
+        "name": "Biogás licuado"
+      },
+      "liquefied_natural_gas": {
+        "name": "Gas natural licuado"
+      },
+      "lpg": {
+        "name": "GLP"
+      },
+      "methanol": {
+        "name": "Metanol"
+      },
+      "renewable_diesel": {
+        "name": "Diésel renovable"
+      },
+      "renewable_gasoline": {
+        "name": "Gasolina renovable"
+      },
+      "average_price": {
+        "name": "Precio medio"
+      },
+      "cheapest_station": {
+        "name": "Gasolinera más barata",
+        "state_attributes": {
+          "price": {
+            "name": "Precio"
+          },
+          "station_id": {
+            "name": "Código de la gasolinera"
+          },
+          "stations": {
+            "name": "Gasolineras"
+          }
+        }
+      },
+      "lowest_price": {
+        "name": "Precio mínimo"
+      },
+      "updated_at": {
+        "name": "Precios actualizados"
+      }
+    }
+  },
+  "exceptions": {
+    "cannot_connect": {
+      "message": "Error al comunicarse con el servicio Geoportal Gasolineras."
+    },
+    "not_loaded": {
+      "message": "Spain fuel prices no está configurado."
+    }
+  },
+  "issues": {
+    "station_removed": {
+      "fix_flow": {
+        "abort": {
+          "station_already_removed": "La gasolinera ya se había borrado."
+        },
+        "step": {
+          "confirm": {
+            "description": "El Ministerio ya no publica la gasolinera {name}; puede que haya cerrado. Pulsa **Enviar** para borrarla.",
+            "title": "La gasolinera {name} ya no aparece"
+          }
+        }
+      },
+      "title": "La gasolinera {name} ya no aparece"
+    }
+  },
+  "selector": {
+    "fuel": {
+      "options": {
+        "adblue": "AdBlue",
+        "ammonia": "Amoniaco",
+        "biodiesel": "Biodiésel",
+        "bioethanol": "Bioetanol",
+        "compressed_biogas": "Biogás comprimido",
+        "compressed_natural_gas": "Gas natural comprimido",
+        "diesel_a": "Gasóleo A",
+        "diesel_b": "Gasóleo B",
+        "diesel_premium": "Gasóleo Premium",
+        "gasoline_95_e10": "Gasolina 95 E10",
+        "gasoline_95_e25": "Gasolina 95 E25",
+        "gasoline_95_e5": "Gasolina 95 E5",
+        "gasoline_95_e5_premium": "Gasolina 95 E5 Premium",
+        "gasoline_95_e85": "Gasolina 95 E85",
+        "gasoline_98_e10": "Gasolina 98 E10",
+        "gasoline_98_e5": "Gasolina 98 E5",
+        "hydrogen": "Hidrógeno",
+        "liquefied_biogas": "Biogás licuado",
+        "liquefied_natural_gas": "Gas natural licuado",
+        "lpg": "GLP",
+        "methanol": "Metanol",
+        "renewable_diesel": "Diésel renovable",
+        "renewable_gasoline": "Gasolina renovable"
+      }
+    }
+  },
+  "services": {
+    "get_prices": {
+      "description": "Devuelve los precios de tus gasolineras; si eliges un combustible, de más barata a más cara.",
+      "fields": {
+        "fuel": {
+          "description": "Solo las gasolineras que venden este combustible, con su precio.",
+          "name": "Combustible"
+        }
+      },
+      "name": "Obtener precios"
+    }
+  }
+}

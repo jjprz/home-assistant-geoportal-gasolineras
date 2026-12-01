@@ -1,0 +1,23 @@
+{
+  "domain": "geoportal_gasolineras",
+  "name": "Spain fuel prices (Geoportal Gasolineras)",
+  "categories": [
+    "local_services"
+  ],
+  "codeowners": [
+    "@jjprz"
+  ],
+  "config_flow": true,
+  "documentation": "https://github.com/jjprz/home-assistant-geoportal-gasolineras",
+  "integration_type": "service",
+  "iot_class": "cloud_polling",
+  "issue_tracker": "https://github.com/jjprz/home-assistant-geoportal-gasolineras/issues",
+  "loggers": [
+    "aioprecioscarburantes"
+  ],
+  "requirements": [
+    "aioprecioscarburantes==0.7.0"
+  ],
+  "single_config_entry": true,
+  "version": "1.0.0"
+}
