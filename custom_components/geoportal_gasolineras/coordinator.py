@@ -105,11 +105,15 @@ class GeoportalGasolinerasCoordinator(DataUpdateCoordinator[GeoportalGasolineras
                 if municipality_id not in self._unavailable:
                     self._unavailable.add(municipality_id)
                     _LOGGER.info(
-                        "Prices of municipality %s are unavailable: %s",
+                        "Prices of municipality %s are unavailable, trying the "
+                        "Geoportal website for its stations: %s",
                         municipality_id,
                         err,
                     )
-                failed += 1
+                if not await self._async_fallback(
+                    by_municipality.get(municipality_id, []), data
+                ):
+                    failed += 1
                 continue
             if municipality_id in self._unavailable:
                 self._unavailable.discard(municipality_id)
@@ -146,6 +150,28 @@ class GeoportalGasolinerasCoordinator(DataUpdateCoordinator[GeoportalGasolineras
                 translation_key="cannot_connect",
             )
         return data
+
+    async def _async_fallback(
+        self, subentries: list[ConfigSubentry], data: GeoportalGasolinerasData
+    ) -> bool:
+        """Read stations one by one from the Geoportal website.
+
+        Used while the Ministry's service is down. Return if any station was
+        fetched. Zones cannot be filled this way, and missing stations are not
+        taken for closed ones.
+        """
+        fetched = False
+        for subentry in subentries:
+            station_id = subentry.data[CONF_STATION_ID]
+            try:
+                data.stations[station_id] = await self.client.get_station_by_id(
+                    station_id
+                )
+            except PreciosCarburantesError as err:
+                _LOGGER.debug("Cannot fetch station %s: %s", station_id, err)
+            else:
+                fetched = True
+        return fetched
 
     def _update_removed_issue(self, subentry: ConfigSubentry, *, missing: bool) -> None:
         """Offer to delete a station that has not been listed for a while."""

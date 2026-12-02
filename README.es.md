@@ -61,7 +61,7 @@ Cada elemento de `stations` tiene `name`, `station_id`, `address`, `municipality
 
 ## Actualización de datos
 
-Consulta cada 30 minutos, que es cada cuánto publica el Ministerio, con una petición por municipio aunque tengas varias gasolineras y zonas en él. Las añadidas por código se leen una a una de la web del Geoportal.
+Consulta cada 30 minutos, que es cada cuánto publica el Ministerio, con una petición por municipio aunque tengas varias gasolineras y zonas en él. Las añadidas por código se leen una a una de la web del Geoportal. Si el servicio del Ministerio se cae, las gasolineras de los municipios afectados también se leen una a una de la web del Geoportal hasta que vuelve; mientras tanto, las zonas y **Precios actualizados** no están disponibles.
 
 ## Limitaciones
 

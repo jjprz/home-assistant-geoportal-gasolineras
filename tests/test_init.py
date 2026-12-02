@@ -2,7 +2,7 @@
 
 from unittest.mock import AsyncMock
 
-from aioprecioscarburantes import PreciosCarburantesConnectionError
+from aioprecioscarburantes import PreciosCarburantesConnectionError, Station
 from freezegun.api import FrozenDateTimeFactory
 from homeassistant.config_entries import ConfigEntryState, ConfigSubentry
 from homeassistant.core import HomeAssistant
@@ -127,3 +127,42 @@ async def test_outage_logged_once(
     async_fire_time_changed(hass)
     await hass.async_block_till_done()
     assert "Prices of municipality 6139 are available again" in caplog.text
+
+
+async def test_fallback_to_geoportal(
+    hass: HomeAssistant,
+    mock_client: AsyncMock,
+    mock_config_entry: MockConfigEntry,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """Test stations are read from the Geoportal website while the Ministry is down."""
+    stations = mock_client.get_stations_by_municipality.return_value.stations
+    by_id = {station.id: station for station in stations}
+    cooperative = mock_client.get_station_by_id.return_value
+    by_id[cooperative.id] = cooperative
+
+    async def station_by_id(station_id: str) -> Station:
+        if station_id not in by_id:
+            raise PreciosCarburantesConnectionError
+        return by_id[station_id]
+
+    mock_client.get_stations_by_municipality.side_effect = (
+        PreciosCarburantesConnectionError
+    )
+    mock_client.get_station_by_id.side_effect = station_by_id
+    mock_config_entry.add_to_hass(hass)
+    await hass.config_entries.async_setup(mock_config_entry.entry_id)
+    await hass.async_block_till_done()
+
+    assert mock_config_entry.state is ConfigEntryState.LOADED
+    assert (
+        hass.states.get("sensor.repsol_la_roda_de_andalucia_diesel_a").state == "1.825"
+    )
+    assert hass.states.get("sensor.cooperativa_la_roda_de_andalucia_diesel_b")
+    # The zone needs the Ministry's list of the whole municipality
+    assert (
+        hass.states.get("sensor.gasoleo_a_la_roda_de_andalucia_lowest_price") is None
+        or hass.states.get("sensor.gasoleo_a_la_roda_de_andalucia_lowest_price").state
+        == "unavailable"
+    )
+    assert "trying the Geoportal website" in caplog.text

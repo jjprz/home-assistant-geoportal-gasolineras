@@ -93,7 +93,7 @@ sequence:
 
 ## Data updates
 
-The integration polls every 30 minutes, which is how often the Ministry publishes new prices, with one request per municipality, however many stations and zones you have in it. Stations added by code are read one by one from the Geoportal Gasolineras website.
+The integration polls every 30 minutes, which is how often the Ministry publishes new prices, with one request per municipality, however many stations and zones you have in it. Stations added by code are read one by one from the Geoportal Gasolineras website. If the Ministry's service is down, the stations of the affected municipalities are also read one by one from the Geoportal Gasolineras website until it is back; zones and **Prices updated** are unavailable meanwhile.
 
 ## Known limitations
 
