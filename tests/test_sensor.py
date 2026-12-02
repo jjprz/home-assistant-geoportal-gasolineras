@@ -12,9 +12,7 @@ import pytest
 from pytest_homeassistant_custom_component.common import (
     MockConfigEntry,
     async_fire_time_changed,
-    snapshot_platform,
 )
-from syrupy.assertion import SnapshotAssertion
 
 from custom_components.geoportal_gasolineras.const import SCAN_INTERVAL
 
@@ -24,21 +22,54 @@ COOPERATIVA_DIESEL_B = "sensor.cooperativa_la_roda_de_andalucia_diesel_b"
 ZONE = "sensor.gasoleo_a_la_roda_de_andalucia"
 
 
+EXPECTED = {
+    Platform.SENSOR: {
+        "sensor.cooperativa_la_roda_de_andalucia_diesel_a": ("1.802", "€/L"),
+        "sensor.cooperativa_la_roda_de_andalucia_diesel_b": ("1.477", "€/L"),
+        "sensor.repsol_la_roda_de_andalucia_diesel_a": ("1.825", "€/L"),
+        "sensor.repsol_la_roda_de_andalucia_premium_diesel": ("1.875", "€/L"),
+        "sensor.repsol_la_roda_de_andalucia_gasoline_95_e5": ("1.575", "€/L"),
+        "sensor.repsol_la_roda_de_andalucia_prices_updated": (None, None),
+        "sensor.gasoleo_a_la_roda_de_andalucia_lowest_price": ("1.825", "€/L"),
+        "sensor.gasoleo_a_la_roda_de_andalucia_average_price": ("1.855", "€/L"),
+        "sensor.gasoleo_a_la_roda_de_andalucia_cheapest_station": (None, None),
+    },
+    Platform.BINARY_SENSOR: {
+        "binary_sensor.cooperativa_la_roda_de_andalucia_open": ("on", None),
+        "binary_sensor.repsol_la_roda_de_andalucia_open": ("on", None),
+    },
+}
+
+
 @pytest.mark.parametrize("platform", [Platform.SENSOR, Platform.BINARY_SENSOR])
 async def test_entities(
     hass: HomeAssistant,
     mock_client: AsyncMock,
     mock_config_entry: MockConfigEntry,
     entity_registry: er.EntityRegistry,
-    snapshot: SnapshotAssertion,
     platform: Platform,
 ) -> None:
-    """Test the entities of the stations and the zone."""
+    """Test the entities of the stations and the zone, with states and units."""
     mock_config_entry.add_to_hass(hass)
     with patch("custom_components.geoportal_gasolineras.PLATFORMS", [platform]):
         await hass.config_entries.async_setup(mock_config_entry.entry_id)
         await hass.async_block_till_done()
-    await snapshot_platform(hass, entity_registry, snapshot, mock_config_entry.entry_id)
+    entries = er.async_entries_for_config_entry(
+        entity_registry, mock_config_entry.entry_id
+    )
+    assert {entry.entity_id for entry in entries} == set(EXPECTED[platform])
+    for entity_id, (value, unit) in EXPECTED[platform].items():
+        state = hass.states.get(entity_id)
+        assert state is not None, entity_id
+        if value is not None:
+            assert state.state == value, entity_id
+        assert state.attributes.get("unit_of_measurement") == unit, entity_id
+        entry = entity_registry.async_get(entity_id)
+        assert entry is not None
+        assert entry.config_subentry_id is not None
+    # Every entity belongs to its station or zone device
+    devices = {entry.device_id for entry in entries}
+    assert len(devices) == (3 if platform is Platform.SENSOR else 2)
 
 
 async def _tick(hass: HomeAssistant, freezer: FrozenDateTimeFactory) -> None:
