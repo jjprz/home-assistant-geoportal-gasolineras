@@ -16,7 +16,7 @@ import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.geoportal_gasolineras.const import (
-    CONF_FUEL,
+    CONF_FUELS,
     CONF_MUNICIPALITY_ID,
     CONF_PROVINCE_ID,
     CONF_RADIUS,
@@ -309,14 +309,15 @@ async def test_add_zone(
         result = await _configure(result, hass, {CONF_PROVINCE_ID: "41"})
         result = await _configure(result, hass, {CONF_MUNICIPALITY_ID: "6139"})
         assert result["step_id"] == "fuel"
-        result = await _configure(result, hass, {CONF_FUEL: "diesel_a"})
+        result = await _configure(result, hass, {CONF_FUELS: ["diesel_a"]})
         assert result["type"] is expected
     zone = next(iter(empty_entry.subentries.values()))
     assert zone.title == "Gasoleo A – La Roda de Andalucía"
+    assert zone.unique_id == "6139"
     assert zone.data == {
         CONF_PROVINCE_ID: "41",
         CONF_MUNICIPALITY_ID: "6139",
-        CONF_FUEL: "diesel_a",
+        CONF_FUELS: ["diesel_a"],
     }
 
 

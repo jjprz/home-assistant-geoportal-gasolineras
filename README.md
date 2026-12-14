@@ -40,10 +40,10 @@ If you get a discount at a station, such as with a fuel card, set it in **Reconf
 
 ## Add a zone
 
-A zone compares the price of one fuel at the fuel stations selling to the public in an area. Select **Add zone** and choose:
+A zone compares the prices of one or more fuels at the fuel stations selling to the public in an area. Select **Add zone** and choose:
 
-- **In a municipality**: the province, the municipality and the fuel.
-- **Within a distance**: the fuel, a distance and a place (your home by default). To follow someone or a device instead, such as your phone on a trip, choose it in **Follow**: the zone moves with them. It is updated every 30 minutes, and also when they move a quarter of the distance, at most every 5 minutes.
+- **In a municipality**: the province, the municipality and the fuels.
+- **Within a distance**: the fuels, a distance and a place (your home by default). To follow someone or a device instead, such as your phone on a trip, choose it in **Follow**: the zone moves with them. It is updated every 30 minutes, and also when they move a quarter of the distance, at most every 5 minutes.
 
 ## Entities
 
@@ -52,7 +52,9 @@ Each fuel station has:
 - **Price sensors**: one for each fuel it sells, in €/L (€/kg for natural gas, biogas, hydrogen and ammonia). New fuels are added automatically.
 - **Open**: on while the station is open, from its published opening hours. It changes at the opening and closing time. Unknown if the opening hours cannot be understood.
 
-Each zone has **Lowest price**, **Average price** and **Cheapest station** (with the station code, the price, the number of stations compared and, in zones by distance, the distance in km as attributes).
+To change its name, its fuels or its distance, select **Reconfigure** in its menu.
+
+Each zone has, for each fuel, **Lowest price**, **Average price** and **Cheapest station** (named after the fuel when the zone has several, such as **Lowest price of Gasoleo A**) (with the station code, the price, the number of stations compared and, in zones by distance, the distance in km as attributes).
 
 ## Action `geoportal_gasolineras.get_prices`
 

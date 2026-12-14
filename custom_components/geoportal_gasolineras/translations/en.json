@@ -99,20 +99,21 @@
         },
         "zone": {
             "abort": {
-                "already_configured": "This zone is already added.",
+                "already_configured": "This zone is already added. To change its fuels, select Reconfigure in its menu.",
                 "cannot_connect": "Failed to connect"
             },
             "entry_type": "Zone",
             "initiate_flow": {
-                "user": "Add zone"
+                "user": "Add zone",
+                "reconfigure": "Reconfigure zone"
             },
             "step": {
                 "fuel": {
                     "data": {
-                        "fuel": "Fuel"
+                        "fuels": "Fuels"
                     },
                     "data_description": {
-                        "fuel": "Fuel whose prices you want to compare."
+                        "fuels": "Fuels whose prices are compared. Each one has its own sensors."
                     }
                 },
                 "municipality": {
@@ -141,20 +142,35 @@
                 "area": {
                     "description": "The stations within the distance of the place are compared. To follow someone or a device, such as your phone on a trip, choose it below; the place is then ignored.",
                     "data": {
-                        "fuel": "Fuel",
                         "radius": "Distance",
                         "location": "Place",
                         "entity_id": "Follow",
-                        "name": "Name"
+                        "name": "Name",
+                        "fuels": "Fuels"
                     },
                     "data_description": {
-                        "fuel": "Fuel whose prices are compared.",
                         "radius": "Stations within this distance are compared.",
                         "location": "Centre of the zone. Your home by default.",
                         "entity_id": "Optional. A person or device tracker; the zone moves with it. It is updated when they move a quarter of the distance, at most every 5 minutes.",
-                        "name": "Optional. By default, the fuel, the distance and the place."
+                        "name": "Optional. By default, the fuel, the distance and the place.",
+                        "fuels": "Fuels whose prices are compared. Each one has its own sensors."
+                    }
+                },
+                "reconfigure": {
+                    "data": {
+                        "name": "Name",
+                        "fuels": "Fuels",
+                        "radius": "Distance"
+                    },
+                    "data_description": {
+                        "name": "Name of the zone device.",
+                        "fuels": "Fuels whose prices are compared. Each one has its own sensors.",
+                        "radius": "Stations within this distance are compared."
                     }
                 }
+            },
+            "error": {
+                "no_fuel": "Choose at least one fuel."
             }
         }
     },
@@ -325,6 +341,29 @@
             },
             "methanol_discounted": {
                 "name": "Methanol with discount"
+            },
+            "lowest_price_of_fuel": {
+                "name": "Lowest price of {fuel}"
+            },
+            "average_price_of_fuel": {
+                "name": "Average price of {fuel}"
+            },
+            "cheapest_station_of_fuel": {
+                "name": "Cheapest station for {fuel}",
+                "state_attributes": {
+                    "price": {
+                        "name": "Price"
+                    },
+                    "station_id": {
+                        "name": "Station code"
+                    },
+                    "stations": {
+                        "name": "Stations"
+                    },
+                    "distance": {
+                        "name": "Distance"
+                    }
+                }
             }
         }
     },

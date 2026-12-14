@@ -37,6 +37,7 @@ from .coordinator import (
     ZoneData,
     discounted_price,
     has_discount,
+    zone_fuels,
 )
 from .entity import StationEntity
 from .names import brand_name, clean_address
@@ -71,9 +72,11 @@ async def async_setup_entry(
     added: set[tuple[str, str]] = set()
 
     for zone in entry.get_subentries_of_type(SUBENTRY_TYPE_ZONE):
+        fuels = zone_fuels(zone)
         async_add_entities(
             (
-                ZoneSensor(coordinator, zone, key)
+                ZoneSensor(coordinator, zone, fuel, key, len(fuels) > 1)
+                for fuel in fuels
                 for key in ("lowest_price", "average_price", "cheapest_station")
             ),
             config_subentry_id=zone.subentry_id,
@@ -188,15 +191,27 @@ class ZoneSensor(CoordinatorEntity[GeoportalGasolinerasCoordinator], SensorEntit
         self,
         coordinator: GeoportalGasolinerasCoordinator,
         subentry: ConfigSubentry,
+        fuel: FuelType,
         key: str,
+        several: bool,
     ) -> None:
-        """Initialize the sensor."""
+        """Initialize the sensor; with several fuels, its name has the fuel."""
         super().__init__(coordinator)
         self._key = key
         self._zone_id = subentry.subentry_id
-        self._fuel = FuelType[subentry.data[CONF_FUEL].upper()]
-        self._attr_translation_key = key
-        self._attr_unique_id = f"zone_{subentry.unique_id}_{key}"
+        self._fuel = fuel
+        if several:
+            self._attr_translation_key = f"{key}_of_fuel"
+            self._attr_translation_placeholders = {"fuel": fuel.value}
+        else:
+            self._attr_translation_key = key
+        # Zones made with a single fuel keep the ids of their entities
+        if subentry.data.get(CONF_FUEL) == fuel.name.lower():
+            self._attr_unique_id = f"zone_{subentry.unique_id}_{key}"
+        else:
+            self._attr_unique_id = (
+                f"zone_{subentry.unique_id}_{fuel.name.lower()}_{key}"
+            )
         if key != "cheapest_station":
             self._attr_native_unit_of_measurement = price_unit(self._fuel)
             self._attr_state_class = SensorStateClass.MEASUREMENT
@@ -210,7 +225,7 @@ class ZoneSensor(CoordinatorEntity[GeoportalGasolinerasCoordinator], SensorEntit
 
     @property
     def _zone(self) -> ZoneData | None:
-        return self.coordinator.data.zones.get(self._zone_id)
+        return self.coordinator.data.zones.get(self._zone_id, {}).get(self._fuel)
 
     @property
     @override

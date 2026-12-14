@@ -34,6 +34,7 @@ from .const import (
     CONF_DISCOUNT_CENTS,
     CONF_DISCOUNT_PERCENT,
     CONF_FUEL,
+    CONF_FUELS,
     CONF_MUNICIPALITY_ID,
     CONF_PROVINCE_ID,
     CONF_RADIUS,
@@ -75,8 +76,14 @@ class GeoportalGasolinerasData:
 
     # Configured stations by id
     stations: dict[str, Station] = field(default_factory=dict)
-    # Zones by subentry id
-    zones: dict[str, ZoneData] = field(default_factory=dict)
+    # Zones by subentry id, and fuel
+    zones: dict[str, dict[FuelType, ZoneData]] = field(default_factory=dict)
+
+
+def zone_fuels(zone: ConfigSubentry) -> list[FuelType]:
+    """Return the fuels of a zone."""
+    names: list[str] = zone.data.get(CONF_FUELS) or [zone.data[CONF_FUEL]]
+    return [FuelType[name.upper()] for name in names]
 
 
 def zone_center(
@@ -151,12 +158,13 @@ class GeoportalGasolinerasCoordinator(DataUpdateCoordinator[GeoportalGasolineras
         entry = self.config_entry
         stations = entry.get_subentries_of_type(SUBENTRY_TYPE_STATION)
         zones = entry.get_subentries_of_type(SUBENTRY_TYPE_ZONE)
+        zone_fuels_list = [(zone, fuel) for zone in zones for fuel in zone_fuels(zone)]
         results = await asyncio.gather(
             *(
                 self.client.get_station_by_id(subentry.data[CONF_STATION_ID])
                 for subentry in stations
             ),
-            *(self._async_fetch_zone(zone) for zone in zones),
+            *(self._async_fetch_zone(zone, fuel) for zone, fuel in zone_fuels_list),
             return_exceptions=True,
         )
 
@@ -173,14 +181,16 @@ class GeoportalGasolinerasCoordinator(DataUpdateCoordinator[GeoportalGasolineras
             else:
                 data.stations[subentry.data[CONF_STATION_ID]] = result
                 self._update_removed_issue(subentry, missing=False)
-        for zone, result in zip(zones, results[len(stations) :], strict=True):
+        for (zone, fuel), result in zip(
+            zone_fuels_list, results[len(stations) :], strict=True
+        ):
             if isinstance(result, PreciosCarburantesError):
-                _LOGGER.debug("Cannot fetch %s: %s", zone.title, result)
+                _LOGGER.debug("Cannot fetch %s (%s): %s", zone.title, fuel, result)
                 failed += 1
             elif isinstance(result, BaseException):
                 raise result
             elif result is not None:
-                data.zones[zone.subentry_id] = result
+                data.zones.setdefault(zone.subentry_id, {})[fuel] = result
 
         if failed and failed == len(results):
             if not self._unavailable:
@@ -240,9 +250,10 @@ class GeoportalGasolinerasCoordinator(DataUpdateCoordinator[GeoportalGasolineras
             )
         )
 
-    async def _async_fetch_zone(self, zone: ConfigSubentry) -> ZoneData | None:
-        """Fetch a zone; None if its centre is not known."""
-        fuel = FuelType[zone.data[CONF_FUEL].upper()]
+    async def _async_fetch_zone(
+        self, zone: ConfigSubentry, fuel: FuelType
+    ) -> ZoneData | None:
+        """Fetch a fuel of a zone; None if its centre is not known."""
         if CONF_MUNICIPALITY_ID in zone.data:
             stations = await self.client.get_stations(
                 zone.data[CONF_PROVINCE_ID], zone.data[CONF_MUNICIPALITY_ID], fuel

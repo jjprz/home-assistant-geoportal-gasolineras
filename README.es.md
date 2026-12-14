@@ -38,10 +38,10 @@ Si tienes descuento en una gasolinera, por ejemplo con una tarjeta de fidelizaci
 
 ## Añadir una zona
 
-Una zona compara el precio de un combustible en las gasolineras de venta al público de un área. Pulsa **Añadir zona** y elige:
+Una zona compara los precios de uno o varios combustibles en las gasolineras de venta al público de un área. Pulsa **Añadir zona** y elige:
 
-- **En un municipio**: provincia, municipio y combustible.
-- **Por distancia**: el combustible, una distancia y un sitio (por defecto, tu casa). Para seguir a alguien o a un dispositivo, como tu móvil en un viaje, elígelo en **Seguir a**: la zona se mueve con él. Se actualiza cada 30 minutos y también cuando se mueve una cuarta parte de la distancia, como mucho cada 5 minutos.
+- **En un municipio**: provincia, municipio y combustibles.
+- **Por distancia**: los combustibles, una distancia y un sitio (por defecto, tu casa). Para seguir a alguien o a un dispositivo, como tu móvil en un viaje, elígelo en **Seguir a**: la zona se mueve con él. Se actualiza cada 30 minutos y también cuando se mueve una cuarta parte de la distancia, como mucho cada 5 minutos.
 
 ## Entidades
 
@@ -50,7 +50,9 @@ Cada gasolinera tiene:
 - **Sensores de precio**: uno por cada combustible que vende, en €/L (€/kg para gas natural, biogás, hidrógeno y amoniaco). Los combustibles nuevos se añaden solos.
 - **Abierta**: encendido mientras la gasolinera está abierta según su horario publicado. Cambia a la hora exacta de abrir y cerrar. Desconocido si el horario no se entiende.
 
-Cada zona tiene **Precio mínimo**, **Precio medio** y **Gasolinera más barata** (con su código, el precio, cuántas gasolineras se comparan y, en las zonas por distancia, a cuántos km está, como atributos).
+Para cambiarle el nombre, los combustibles o la distancia, usa **Reconfigurar** en su menú.
+
+Cada zona tiene, por cada combustible, **Precio mínimo**, **Precio medio** y **Gasolinera más barata** (con el combustible en el nombre si la zona tiene varios, como **Precio mínimo de Gasoleo A**) (con su código, el precio, cuántas gasolineras se comparan y, en las zonas por distancia, a cuántos km está, como atributos).
 
 ## Acción `geoportal_gasolineras.get_prices`
 

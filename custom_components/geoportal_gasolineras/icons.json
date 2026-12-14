@@ -156,6 +156,15 @@
       },
       "methanol_discounted": {
         "default": "mdi:flask"
+      },
+      "lowest_price_of_fuel": {
+        "default": "mdi:arrow-down-bold"
+      },
+      "average_price_of_fuel": {
+        "default": "mdi:gas-station"
+      },
+      "cheapest_station_of_fuel": {
+        "default": "mdi:trophy"
       }
     }
   },

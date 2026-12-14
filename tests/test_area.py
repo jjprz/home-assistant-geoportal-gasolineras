@@ -21,6 +21,7 @@ from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.geoportal_gasolineras.const import (
     CONF_FUEL,
+    CONF_FUELS,
     CONF_RADIUS,
     DOMAIN,
     SUBENTRY_TYPE_ZONE,
@@ -76,14 +77,20 @@ async def test_add_area_at_home(
     hass.config.latitude, hass.config.longitude = 37.214444, -4.777056
     hass.config.location_name = "Calle Mayor 1"
     hass.config.language = "es"
-    user_input = {CONF_FUEL: "diesel_a", CONF_RADIUS: 10, CONF_LOCATION: LA_RODA}
-    result = await _add_area(hass, empty_entry, user_input)
+    result = await _add_area(
+        hass, empty_entry, {CONF_FUELS: [], CONF_RADIUS: 10, CONF_LOCATION: LA_RODA}
+    )
+    assert result["errors"] == {CONF_FUELS: "no_fuel"}
+    user_input = {CONF_FUELS: ["diesel_a"], CONF_RADIUS: 10, CONF_LOCATION: LA_RODA}
+    result = await hass.config_entries.subentries.async_configure(
+        result["flow_id"], user_input
+    )
     assert result["type"] is FlowResultType.CREATE_ENTRY
     zone = next(iter(empty_entry.subentries.values()))
     assert zone.title == "Gasoleo A – 10 km – casa"
     # Rounded to about a metre
     assert zone.data == {
-        CONF_FUEL: "diesel_a",
+        CONF_FUELS: ["diesel_a"],
         CONF_RADIUS: 10,
         CONF_LATITUDE: 37.21444,
         CONF_LONGITUDE: -4.77706,
@@ -103,14 +110,14 @@ async def test_add_area_elsewhere_with_name(
     await _add_area(
         hass,
         empty_entry,
-        {CONF_FUEL: "lpg", CONF_RADIUS: 5, CONF_LOCATION: location},
+        {CONF_FUELS: ["lpg"], CONF_RADIUS: 5, CONF_LOCATION: location},
     )
     await _add_area(
         hass,
         empty_entry,
         {
-            CONF_FUEL: "diesel_a",
-            CONF_RADIUS: 5,
+            CONF_FUELS: ["diesel_a"],
+            CONF_RADIUS: 10,
             CONF_LOCATION: location,
             CONF_NAME: " Madrid ",
         },
@@ -121,7 +128,7 @@ async def test_add_area_elsewhere_with_name(
         hass,
         empty_entry,
         {
-            CONF_FUEL: "lpg",
+            CONF_FUELS: ["lpg"],
             CONF_RADIUS: 5,
             CONF_LOCATION: {
                 CONF_LATITUDE: hass.config.latitude,
@@ -146,7 +153,7 @@ async def test_add_area_following(
         hass,
         empty_entry,
         {
-            CONF_FUEL: "diesel_a",
+            CONF_FUELS: ["diesel_a"],
             CONF_RADIUS: 5,
             CONF_LOCATION: LA_RODA,
             CONF_ENTITY_ID: TRACKER,
@@ -154,7 +161,11 @@ async def test_add_area_following(
     )
     zone = next(iter(empty_entry.subentries.values()))
     assert zone.title == "Gasoleo A – 5 km – Phone"
-    assert zone.data == {CONF_FUEL: "diesel_a", CONF_RADIUS: 5, CONF_ENTITY_ID: TRACKER}
+    assert zone.data == {
+        CONF_FUELS: ["diesel_a"],
+        CONF_RADIUS: 5,
+        CONF_ENTITY_ID: TRACKER,
+    }
 
 
 async def test_area_sensors(hass: HomeAssistant, mock_client: AsyncMock) -> None:

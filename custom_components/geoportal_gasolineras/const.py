@@ -11,6 +11,8 @@ CONF_PROVINCE_ID = "province_id"
 CONF_MUNICIPALITY_ID = "municipality_id"
 CONF_STATION_ID = "station_id"
 CONF_FUEL = "fuel"
+# The fuels of a zone; zones made before version 1.5 have a single CONF_FUEL
+CONF_FUELS = "fuels"
 CONF_RADIUS = "radius"
 CONF_SHOW_ON_MAP = "show_on_map"
 # Discount per litre (or kg) in euro cents, and as a percentage of the price

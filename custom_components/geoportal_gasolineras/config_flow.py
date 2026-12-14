@@ -48,7 +48,7 @@ import voluptuous as vol
 from .const import (
     CONF_DISCOUNT_CENTS,
     CONF_DISCOUNT_PERCENT,
-    CONF_FUEL,
+    CONF_FUELS,
     CONF_MUNICIPALITY_ID,
     CONF_PROVINCE_ID,
     CONF_RADIUS,
@@ -58,6 +58,7 @@ from .const import (
     SUBENTRY_TYPE_STATION,
     SUBENTRY_TYPE_ZONE,
 )
+from .coordinator import zone_fuels
 from .names import brand_name, clean_address, municipality_name, station_name
 
 _LOGGER = logging.getLogger(__name__)
@@ -444,8 +445,21 @@ def _fuel_selector() -> SelectSelector:
             options=[fuel.name.lower() for fuel in FuelType],
             translation_key="fuel",
             mode=SelectSelectorMode.DROPDOWN,
+            multiple=True,
         )
     )
+
+
+def _fuels(user_input: dict[str, Any]) -> list[FuelType]:
+    """Return the chosen fuels, in the order of the list, without repeats."""
+    chosen = set(user_input[CONF_FUELS])
+    return [fuel for fuel in FuelType if fuel.name.lower() in chosen]
+
+
+def _zone_title(fuels: list[FuelType], *place: str) -> str:
+    """Name a zone after its fuel, if only one, and its place."""
+    parts = [fuels[0].value] if len(fuels) == 1 else []
+    return " – ".join(part for part in (*parts, *place) if part)
 
 
 class ZoneSubentryFlow(_LocationSubentryFlow):
@@ -467,10 +481,16 @@ class ZoneSubentryFlow(_LocationSubentryFlow):
         self, user_input: dict[str, Any] | None = None
     ) -> SubentryFlowResult:
         """Choose the fuel, the distance and a place or someone to follow."""
-        if user_input is not None:
-            fuel = FuelType[user_input[CONF_FUEL].upper()]
+        errors: dict[str, str] = {}
+        if user_input is not None and not user_input.get(CONF_FUELS):
+            errors[CONF_FUELS] = "no_fuel"
+        elif user_input is not None:
+            fuels = _fuels(user_input)
             radius: float = user_input[CONF_RADIUS]
-            data: dict[str, Any] = {CONF_FUEL: fuel.name.lower(), CONF_RADIUS: radius}
+            data: dict[str, Any] = {
+                CONF_FUELS: [fuel.name.lower() for fuel in fuels],
+                CONF_RADIUS: radius,
+            }
             if entity_id := user_input.get(CONF_ENTITY_ID):
                 data[CONF_ENTITY_ID] = entity_id
                 state = self.hass.states.get(entity_id)
@@ -493,18 +513,18 @@ class ZoneSubentryFlow(_LocationSubentryFlow):
                 language = self.hass.config.language.split("-")[0]
                 place = HOME_NAMES.get(language, "home") if at_home else ""
                 center = f"{data[CONF_LATITUDE]:.3f},{data[CONF_LONGITUDE]:.3f}"
-            unique_id = f"area_{center}_{radius:g}_{fuel.name.lower()}"
+            unique_id = f"area_{center}_{radius:g}"
             if self._is_configured(unique_id):
                 return self.async_abort(reason="already_configured")
-            title = (user_input.get(CONF_NAME) or "").strip() or " – ".join(
-                part for part in (fuel.value, f"{radius:g} km", place) if part
+            title = (user_input.get(CONF_NAME) or "").strip() or _zone_title(
+                fuels, f"{radius:g} km", place
             )
             return self.async_create_entry(title=title, data=data, unique_id=unique_id)
         return self.async_show_form(
             step_id="area",
             data_schema=vol.Schema(
                 {
-                    vol.Required(CONF_FUEL): _fuel_selector(),
+                    vol.Required(CONF_FUELS): _fuel_selector(),
                     vol.Required(CONF_RADIUS, default=DEFAULT_RADIUS): NumberSelector(
                         NumberSelectorConfig(
                             min=1,
@@ -526,6 +546,7 @@ class ZoneSubentryFlow(_LocationSubentryFlow):
                     vol.Optional(CONF_NAME): TextSelector(),
                 }
             ),
+            errors=errors,
         )
 
     @override
@@ -535,22 +556,68 @@ class ZoneSubentryFlow(_LocationSubentryFlow):
     async def async_step_fuel(
         self, user_input: dict[str, Any] | None = None
     ) -> SubentryFlowResult:
-        """Choose the fuel."""
-        if user_input is not None:
-            fuel = FuelType[user_input[CONF_FUEL].upper()]
-            unique_id = f"{self._municipality_id}_{fuel.name.lower()}"
+        """Choose the fuels."""
+        errors: dict[str, str] = {}
+        if user_input is not None and not user_input.get(CONF_FUELS):
+            errors[CONF_FUELS] = "no_fuel"
+        elif user_input is not None:
+            fuels = _fuels(user_input)
+            unique_id = self._municipality_id
             if self._is_configured(unique_id):
                 return self.async_abort(reason="already_configured")
             return self.async_create_entry(
-                title=f"{fuel.value} – {municipality_name(self._municipality_name)}",
+                title=_zone_title(fuels, municipality_name(self._municipality_name)),
                 data={
                     CONF_PROVINCE_ID: self._province_id,
                     CONF_MUNICIPALITY_ID: self._municipality_id,
-                    CONF_FUEL: fuel.name.lower(),
+                    CONF_FUELS: [fuel.name.lower() for fuel in fuels],
                 },
                 unique_id=unique_id,
             )
         return self.async_show_form(
             step_id="fuel",
-            data_schema=vol.Schema({vol.Required(CONF_FUEL): _fuel_selector()}),
+            data_schema=vol.Schema({vol.Required(CONF_FUELS): _fuel_selector()}),
+            errors=errors,
+        )
+
+    async def async_step_reconfigure(
+        self, user_input: dict[str, Any] | None = None
+    ) -> SubentryFlowResult:
+        """Rename the zone, change its fuels and, by distance, the distance."""
+        zone = self._get_reconfigure_subentry()
+        errors: dict[str, str] = {}
+        if user_input is not None and not user_input.get(CONF_FUELS):
+            errors[CONF_FUELS] = "no_fuel"
+        elif user_input is not None:
+            data = {
+                **zone.data,
+                CONF_FUELS: [fuel.name.lower() for fuel in _fuels(user_input)],
+            }
+            if CONF_RADIUS in user_input:
+                data[CONF_RADIUS] = user_input[CONF_RADIUS]
+            return self.async_update_and_abort(
+                self._get_entry(),
+                zone,
+                title=user_input[CONF_NAME].strip() or zone.title,
+                data=data,
+            )
+        schema: dict[Any, Any] = {
+            vol.Required(CONF_NAME, default=zone.title): TextSelector(),
+            vol.Required(
+                CONF_FUELS, default=[fuel.name.lower() for fuel in zone_fuels(zone)]
+            ): _fuel_selector(),
+        }
+        if CONF_RADIUS in zone.data:
+            schema[vol.Required(CONF_RADIUS, default=zone.data[CONF_RADIUS])] = (
+                NumberSelector(
+                    NumberSelectorConfig(
+                        min=1,
+                        max=50,
+                        mode=NumberSelectorMode.BOX,
+                        unit_of_measurement=UnitOfLength.KILOMETERS,
+                    )
+                )
+            )
+        return self.async_show_form(
+            step_id="reconfigure", data_schema=vol.Schema(schema), errors=errors
         )
