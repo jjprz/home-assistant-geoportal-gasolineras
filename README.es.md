@@ -10,6 +10,8 @@ Sirve para:
 - Encontrar la gasolinera más barata de tu pueblo.
 - Recibir un aviso cuando baje el precio de tu combustible.
 
+![Dos gasolineras, una con descuento, y una zona a 15 km de casa](https://raw.githubusercontent.com/jjprz/home-assistant-geoportal-gasolineras/main/images/screenshot-es.png)
+
 ## Instalación
 
 Necesita Home Assistant 2026.11 o posterior.

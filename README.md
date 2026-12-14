@@ -4,6 +4,8 @@
 
 Home Assistant integration for the prices of fuel stations in Spain. It reads the prices from the [Geoportal Gasolineras](https://geoportalgasolineras.es) website, where every fuel station in Spain must publish them. No account or API key is needed.
 
+![Two fuel stations, one with a discount, and a zone within 15 km of home](https://raw.githubusercontent.com/jjprz/home-assistant-geoportal-gasolineras/main/images/screenshot-en.png)
+
 Use it to:
 
 - Know the price of your usual fuel stations and whether they are open.
