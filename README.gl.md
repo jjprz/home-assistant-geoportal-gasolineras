@@ -1,10 +1,10 @@
 # Prezos dos carburantes de España
 
-[Castellano](README.md) · [English](README.en.md) · [Català](README.ca.md) · **Galego** · [Euskara](README.eu.md)
+[Castellano](https://github.com/jjprz/home-assistant-geoportal-gasolineras/blob/main/README.md) · [English](https://github.com/jjprz/home-assistant-geoportal-gasolineras/blob/main/README.en.md) · [Català](https://github.com/jjprz/home-assistant-geoportal-gasolineras/blob/main/README.ca.md) · **Galego** · [Euskara](https://github.com/jjprz/home-assistant-geoportal-gasolineras/blob/main/README.eu.md)
 
 [![Versión](https://img.shields.io/github/v/release/jjprz/home-assistant-geoportal-gasolineras?label=versi%C3%B3n)](https://github.com/jjprz/home-assistant-geoportal-gasolineras/releases)
 [![Marketplace](https://img.shields.io/badge/Home%20Assistant-Marketplace-41BDF5)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=jjprz&repository=home-assistant-geoportal-gasolineras&category=integration)
-[![Licenza](https://img.shields.io/github/license/jjprz/home-assistant-geoportal-gasolineras?label=licenza)](LICENSE)
+[![Licenza](https://img.shields.io/github/license/jjprz/home-assistant-geoportal-gasolineras?label=licenza)](https://github.com/jjprz/home-assistant-geoportal-gasolineras/blob/main/LICENSE)
 
 Integración de Home Assistant cos prezos de **todas as gasolineiras de España**, do [Geoportal Gasolineras](https://geoportalgasolineras.es), a web onde cada gasolineira está obrigada a publicalos. Sen contas nin claves.
 

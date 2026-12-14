@@ -1,10 +1,10 @@
 # Spain fuel prices
 
-[Castellano](README.md) · **English** · [Català](README.ca.md) · [Galego](README.gl.md) · [Euskara](README.eu.md)
+[Castellano](https://github.com/jjprz/home-assistant-geoportal-gasolineras/blob/main/README.md) · **English** · [Català](https://github.com/jjprz/home-assistant-geoportal-gasolineras/blob/main/README.ca.md) · [Galego](https://github.com/jjprz/home-assistant-geoportal-gasolineras/blob/main/README.gl.md) · [Euskara](https://github.com/jjprz/home-assistant-geoportal-gasolineras/blob/main/README.eu.md)
 
 [![Version](https://img.shields.io/github/v/release/jjprz/home-assistant-geoportal-gasolineras?label=version)](https://github.com/jjprz/home-assistant-geoportal-gasolineras/releases)
 [![Marketplace](https://img.shields.io/badge/Home%20Assistant-Marketplace-41BDF5)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=jjprz&repository=home-assistant-geoportal-gasolineras&category=integration)
-[![License](https://img.shields.io/github/license/jjprz/home-assistant-geoportal-gasolineras)](LICENSE)
+[![License](https://img.shields.io/github/license/jjprz/home-assistant-geoportal-gasolineras)](https://github.com/jjprz/home-assistant-geoportal-gasolineras/blob/main/LICENSE)
 
 Home Assistant integration with the prices of **every fuel station in Spain**, from [Geoportal Gasolineras](https://geoportalgasolineras.es), the website where every station must publish them. No account or API key needed.
 
