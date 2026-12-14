@@ -74,12 +74,13 @@ async def test_add_area_at_home(
     """Test a zone around home is named after it, and cannot be added twice."""
     empty_entry.add_to_hass(hass)
     hass.config.latitude, hass.config.longitude = 37.214444, -4.777056
-    hass.config.location_name = "Casa"
+    hass.config.location_name = "Calle Mayor 1"
+    hass.config.language = "es"
     user_input = {CONF_FUEL: "diesel_a", CONF_RADIUS: 10, CONF_LOCATION: LA_RODA}
     result = await _add_area(hass, empty_entry, user_input)
     assert result["type"] is FlowResultType.CREATE_ENTRY
     zone = next(iter(empty_entry.subentries.values()))
-    assert zone.title == "Gasoleo A – 10 km – Casa"
+    assert zone.title == "Gasoleo A – 10 km – casa"
     # Rounded to about a metre
     assert zone.data == {
         CONF_FUEL: "diesel_a",
@@ -114,8 +115,23 @@ async def test_add_area_elsewhere_with_name(
             CONF_NAME: " Madrid ",
         },
     )
+    # And one around home in a language without a word for it
+    hass.config.language = "en"
+    await _add_area(
+        hass,
+        empty_entry,
+        {
+            CONF_FUEL: "lpg",
+            CONF_RADIUS: 5,
+            CONF_LOCATION: {
+                CONF_LATITUDE: hass.config.latitude,
+                CONF_LONGITUDE: hass.config.longitude,
+            },
+        },
+    )
     assert sorted(z.title for z in empty_entry.subentries.values()) == [
         "Gases licuados del petróleo – 5 km",
+        "Gases licuados del petróleo – 5 km – home",
         "Madrid",
     ]
 

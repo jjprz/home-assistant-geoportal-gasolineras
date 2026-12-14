@@ -64,6 +64,9 @@ _LOGGER = logging.getLogger(__name__)
 
 DEFAULT_RADIUS = 10
 
+# "Home" in the languages of Spain, for the name of a zone around home
+HOME_NAMES = {"es": "casa", "ca": "casa", "gl": "casa", "eu": "etxea"}
+
 
 def _selector(options: list[SelectOptionDict], *, sort: bool = True) -> SelectSelector:
     """Return a dropdown, sorted by label unless told otherwise."""
@@ -486,7 +489,9 @@ class ZoneSubentryFlow(_LocationSubentryFlow):
                     )
                     or 0
                 ) < 100
-                place = self.hass.config.location_name if at_home else ""
+                # Not the location name, which is often the home address
+                language = self.hass.config.language.split("-")[0]
+                place = HOME_NAMES.get(language, "home") if at_home else ""
                 center = f"{data[CONF_LATITUDE]:.3f},{data[CONF_LONGITUDE]:.3f}"
             unique_id = f"area_{center}_{radius:g}_{fuel.name.lower()}"
             if self._is_configured(unique_id):
