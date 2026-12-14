@@ -34,7 +34,7 @@ On the **Spain fuel prices** integration page, select **Add fuel station** and c
 - **Near home**: a province and a distance; stations within that distance of your home location are listed, closest first.
 - **Enter the station code**: search the station on the [Geoportal Gasolineras](https://geoportalgasolineras.es) map and open its page; the code is the number in the page address.
 
-Each station is a device named after its brand and municipality, such as "Repsol La Roda de Andalucía". To rename it, show it on the map or choose which fuels have sensors, select **Reconfigure** in its menu. By default every fuel it sells has a sensor, also the ones it starts selling later.
+Each station is a device named after its brand and municipality, such as "Repsol La Roda de Andalucía". To rename it, show it on the map or choose which fuels have sensors, select **Reconfigure** in its menu. On the map each station has a single marker: the sensor of its first fuel, or of the one chosen in **Fuel on the map**. By default every fuel it sells has a sensor, also the ones it starts selling later.
 
 ### Discounts
 

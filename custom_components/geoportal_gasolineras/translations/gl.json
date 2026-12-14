@@ -64,14 +64,16 @@
             "show_on_map": "Amosar no mapa",
             "discount_cents": "Desconto (céntimos)",
             "discount_percent": "Desconto (porcentaxe)",
-            "fuels": "Combustibles"
+            "fuels": "Combustibles",
+            "map_fuel": "Combustible no mapa"
           },
           "data_description": {
             "name": "Nome do dispositivo da gasolineira.",
             "show_on_map": "Engade a localización aos sensores de prezo para que saian na tarxeta de mapa.",
             "discount_cents": "Desconto por litro (ou quilo) en céntimos, como o dunha tarxeta de fidelización. Engádese un sensor co prezo con desconto por cada combustible.",
             "discount_percent": "Desconto en porcentaxe do prezo. Se pos os dous, primeiro aplícase a porcentaxe.",
-            "fuels": "Combustibles con sensores. Se os escolles todos, tamén se engaden os que comece a vender."
+            "fuels": "Combustibles con sensores. Se os escolles todos, tamén se engaden os que comece a vender.",
+            "map_fuel": "Co mapa activado, só o sensor deste combustible leva a localización, para que a gasolineira teña un só marcador. Por defecto, o primeiro."
           }
         },
         "station": {

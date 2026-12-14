@@ -51,6 +51,7 @@ from .const import (
     CONF_DISCOUNT_CENTS,
     CONF_DISCOUNT_PERCENT,
     CONF_FUELS,
+    CONF_MAP_FUEL,
     CONF_MUNICIPALITY_ID,
     CONF_PROVINCE_ID,
     CONF_RADIUS,
@@ -420,6 +421,10 @@ class StationSubentryFlow(_LocationSubentryFlow):
             if not chosen >= set(sold):
                 data[CONF_FUELS] = [fuel for fuel in sold if fuel in chosen]
             data[CONF_SHOW_ON_MAP] = user_input[CONF_SHOW_ON_MAP]
+            if (fuel := user_input.get(CONF_MAP_FUEL)) and fuel in chosen:
+                data[CONF_MAP_FUEL] = fuel
+            else:
+                data.pop(CONF_MAP_FUEL, None)
             # An empty or zero discount is not stored
             for key in (CONF_DISCOUNT_CENTS, CONF_DISCOUNT_PERCENT):
                 if user_input.get(key):
@@ -439,6 +444,18 @@ class StationSubentryFlow(_LocationSubentryFlow):
                         CONF_SHOW_ON_MAP,
                         default=subentry.data.get(CONF_SHOW_ON_MAP, False),
                     ): BooleanSelector(),
+                    vol.Optional(
+                        CONF_MAP_FUEL,
+                        description={
+                            "suggested_value": subentry.data.get(CONF_MAP_FUEL)
+                        },
+                    ): SelectSelector(
+                        SelectSelectorConfig(
+                            options=sold,
+                            translation_key="fuel",
+                            mode=SelectSelectorMode.DROPDOWN,
+                        )
+                    ),
                     vol.Required(
                         CONF_FUELS, default=subentry.data.get(CONF_FUELS, sold)
                     ): SelectSelector(

@@ -38,6 +38,7 @@ from .coordinator import (
     discounted_price,
     has_discount,
     is_followed,
+    map_fuel,
     zone_fuels,
 )
 from .entity import StationEntity
@@ -126,6 +127,7 @@ class FuelPriceSensor(StationEntity, SensorEntity):
         super().__init__(coordinator, subentry, fuel.name.lower())
         self._fuel = fuel
         self._show_on_map: bool = subentry.data.get(CONF_SHOW_ON_MAP, False)
+        self._subentry_for_map = subentry
         self._attr_translation_key = fuel.name.lower()
         self._attr_native_unit_of_measurement = price_unit(fuel)
 
@@ -150,7 +152,13 @@ class FuelPriceSensor(StationEntity, SensorEntity):
     def extra_state_attributes(self) -> dict[str, Any] | None:
         """Return the location for the map, if enabled."""
         station = self.station
-        if not self._show_on_map or station is None or station.latitude is None:
+        if (
+            not self._show_on_map
+            or station is None
+            or station.latitude is None
+            # A single marker per station
+            or map_fuel(self._subentry_for_map, station.prices) is not self._fuel
+        ):
             return None
         return {ATTR_LATITUDE: station.latitude, ATTR_LONGITUDE: station.longitude}
 

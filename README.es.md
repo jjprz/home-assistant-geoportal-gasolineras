@@ -32,7 +32,7 @@ En la página de la integración, pulsa **Añadir gasolinera** y elige cómo bus
 - **Cerca de casa**: una provincia y una distancia; salen las gasolineras a esa distancia de tu casa, de la más cercana a la más lejana.
 - **Escribir el código**: busca la gasolinera en el mapa del [Geoportal Gasolineras](https://geoportalgasolineras.es) y abre su ficha; el código es el número que aparece en la dirección de la página.
 
-Cada gasolinera es un dispositivo con su marca y su municipio, por ejemplo «Repsol La Roda de Andalucía». Para cambiarle el nombre, mostrarla en el mapa o elegir qué combustibles tienen sensor, usa **Reconfigurar** en su menú. Por defecto tienen sensor todos los que vende, también los que empiece a vender más adelante.
+Cada gasolinera es un dispositivo con su marca y su municipio, por ejemplo «Repsol La Roda de Andalucía». Para cambiarle el nombre, mostrarla en el mapa o elegir qué combustibles tienen sensor, usa **Reconfigurar** en su menú. En el mapa cada gasolinera tiene un solo marcador: el sensor de su primer combustible, o del que elijas en **Combustible en el mapa**. Por defecto tienen sensor todos los que vende, también los que empiece a vender más adelante.
 
 ### Descuentos
 

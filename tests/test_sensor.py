@@ -17,6 +17,7 @@ from custom_components.geoportal_gasolineras.const import (
     CONF_DISCOUNT_CENTS,
     CONF_DISCOUNT_PERCENT,
     CONF_FUELS,
+    CONF_MAP_FUEL,
     CONF_SHOW_ON_MAP,
 )
 
@@ -335,3 +336,59 @@ async def test_choose_fuels_while_reloading(
     )
     assert result["type"] == "abort"
     assert result["reason"] == "cannot_connect"
+
+
+async def test_one_marker_per_station(
+    hass: HomeAssistant, mock_client: AsyncMock, mock_config_entry: MockConfigEntry
+) -> None:
+    """Test only one price sensor of a station has its location."""
+    mock_config_entry.add_to_hass(hass)
+    await hass.config_entries.async_setup(mock_config_entry.entry_id)
+    await hass.async_block_till_done()
+    premium = "sensor.repsol_la_roda_de_andalucia_premium_diesel"
+
+    def located() -> list[str]:
+        return [
+            entity_id
+            for entity_id in (REPSOL_DIESEL, premium, REPSOL_E5)
+            if "latitude" in hass.states.get(entity_id).attributes
+        ]
+
+    # The first fuel by default
+    assert located() == [REPSOL_DIESEL]
+
+    subentry = next(
+        s for s in mock_config_entry.subentries.values() if s.unique_id == "7370"
+    )
+    result = await mock_config_entry.start_subentry_reconfigure_flow(
+        hass, subentry.subentry_id
+    )
+    await hass.config_entries.subentries.async_configure(
+        result["flow_id"],
+        {
+            CONF_NAME: subentry.title,
+            CONF_SHOW_ON_MAP: True,
+            CONF_MAP_FUEL: "diesel_premium",
+            CONF_FUELS: ["diesel_a", "diesel_premium", "gasoline_95_e5"],
+        },
+    )
+    await hass.async_block_till_done()
+    assert located() == [premium]
+
+    # The chosen fuel is no longer followed: back to the first one
+    result = await mock_config_entry.start_subentry_reconfigure_flow(
+        hass, subentry.subentry_id
+    )
+    await hass.config_entries.subentries.async_configure(
+        result["flow_id"],
+        {
+            CONF_NAME: subentry.title,
+            CONF_SHOW_ON_MAP: True,
+            CONF_MAP_FUEL: "diesel_premium",
+            CONF_FUELS: ["diesel_a", "gasoline_95_e5"],
+        },
+    )
+    await hass.async_block_till_done()
+    assert CONF_MAP_FUEL not in mock_config_entry.subentries[subentry.subentry_id].data
+    assert "latitude" in hass.states.get(REPSOL_DIESEL).attributes
+    assert "latitude" not in hass.states.get(REPSOL_E5).attributes

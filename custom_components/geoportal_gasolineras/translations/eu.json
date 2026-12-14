@@ -64,14 +64,16 @@
             "show_on_map": "Erakutsi mapan",
             "discount_cents": "Deskontua (zentimoak)",
             "discount_percent": "Deskontua (ehunekoa)",
-            "fuels": "Erregaiak"
+            "fuels": "Erregaiak",
+            "map_fuel": "Mapako erregaia"
           },
           "data_description": {
             "name": "Gasolindegiaren gailuaren izena.",
             "show_on_map": "Gehitu kokapena prezio-sentsoreei, mapa-txartelean ager daitezen.",
             "discount_cents": "Litroko (edo kiloko) deskontua zentimotan, fidelizazio-txartel batena bezala. Erregai bakoitzeko deskontuko prezioa duen sentsore bat gehitzen da.",
             "discount_percent": "Prezioaren ehuneko deskontua. Biak jartzen badituzu, ehunekoa aplikatzen da lehenik.",
-            "fuels": "Sentsoreak dituzten erregaiak. Guztiak aukeratzen badituzu, saltzen hasten diren berriak ere gehitzen dira."
+            "fuels": "Sentsoreak dituzten erregaiak. Guztiak aukeratzen badituzu, saltzen hasten diren berriak ere gehitzen dira.",
+            "map_fuel": "Mapa aktibatuta dagoenean, erregai honen sentsoreak bakarrik darama kokapena, gasolindegiak markatzaile bakarra izan dezan. Lehenespenez, lehenengoa."
           }
         },
         "station": {

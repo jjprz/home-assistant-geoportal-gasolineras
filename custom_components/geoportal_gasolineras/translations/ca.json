@@ -64,14 +64,16 @@
             "show_on_map": "Mostra al mapa",
             "discount_cents": "Descompte (cèntims)",
             "discount_percent": "Descompte (percentatge)",
-            "fuels": "Combustibles"
+            "fuels": "Combustibles",
+            "map_fuel": "Combustible al mapa"
           },
           "data_description": {
             "name": "Nom del dispositiu de la benzinera.",
             "show_on_map": "Afegeix la ubicació als sensors de preu perquè surtin a la targeta de mapa.",
             "discount_cents": "Descompte per litre (o quilo) en cèntims, com el d'una targeta de fidelització. S'afegeix un sensor amb el preu amb descompte per cada combustible.",
             "discount_percent": "Descompte en percentatge del preu. Si poses tots dos, primer s'aplica el percentatge.",
-            "fuels": "Combustibles amb sensors. Si els tries tots, també s'afegeixen els que comenci a vendre."
+            "fuels": "Combustibles amb sensors. Si els tries tots, també s'afegeixen els que comenci a vendre.",
+            "map_fuel": "Amb el mapa activat, només el sensor d'aquest combustible porta la ubicació, perquè la benzinera tingui un sol marcador. Per defecte, el primer."
           }
         },
         "station": {

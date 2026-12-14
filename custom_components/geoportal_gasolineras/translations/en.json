@@ -64,14 +64,16 @@
                         "show_on_map": "Show on map",
                         "discount_cents": "Discount (cents)",
                         "discount_percent": "Discount (percentage)",
-                        "fuels": "Fuels"
+                        "fuels": "Fuels",
+                        "map_fuel": "Fuel on the map"
                     },
                     "data_description": {
                         "name": "Name of the fuel station device.",
                         "show_on_map": "Add the location to the price sensors, so they are shown on the map card.",
                         "discount_cents": "Discount per litre (or kilogram) in euro cents, such as that of a fuel card. A sensor with the discounted price is added for each fuel.",
                         "discount_percent": "Discount as a percentage of the price. If both are set, the percentage is applied first.",
-                        "fuels": "Fuels with sensors. When all are chosen, fuels the station starts selling are added too."
+                        "fuels": "Fuels with sensors. When all are chosen, fuels the station starts selling are added too.",
+                        "map_fuel": "With the map on, only this fuel's sensor has the location, so the station has a single marker. The first one by default."
                     }
                 },
                 "station": {

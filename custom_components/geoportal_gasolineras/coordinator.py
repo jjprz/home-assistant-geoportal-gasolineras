@@ -1,6 +1,7 @@
 """Data update coordinator for Spain fuel prices (Geoportal Gasolineras)."""
 
 import asyncio
+from collections.abc import Iterable
 from dataclasses import dataclass, field
 from datetime import timedelta
 import logging
@@ -35,6 +36,7 @@ from .const import (
     CONF_DISCOUNT_PERCENT,
     CONF_FUEL,
     CONF_FUELS,
+    CONF_MAP_FUEL,
     CONF_MUNICIPALITY_ID,
     CONF_PROVINCE_ID,
     CONF_RADIUS,
@@ -84,6 +86,21 @@ def is_followed(station: ConfigSubentry, fuel: FuelType) -> bool:
     """Return if a fuel of a station has sensors; all of them unless chosen."""
     chosen: list[str] | None = station.data.get(CONF_FUELS)
     return chosen is None or fuel.name.lower() in chosen
+
+
+def map_fuel(station: ConfigSubentry, sold: Iterable[FuelType]) -> FuelType | None:
+    """Return the fuel whose sensor has the location, so the map has one marker.
+
+    The chosen one, or the first followed fuel the station sells.
+    """
+    followed = [
+        fuel for fuel in FuelType if fuel in set(sold) and is_followed(station, fuel)
+    ]
+    chosen = station.data.get(CONF_MAP_FUEL)
+    for fuel in followed:
+        if fuel.name.lower() == chosen:
+            return fuel
+    return followed[0] if followed else None
 
 
 def zone_fuels(zone: ConfigSubentry) -> list[FuelType]:
