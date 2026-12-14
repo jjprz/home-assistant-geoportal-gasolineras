@@ -12,15 +12,13 @@ Integració de Home Assistant amb els preus de **totes les benzineres d'Espanya*
 
 ## Què pots fer
 
-| | |
-|---|---|
-| **Les teves benzineres** | El preu de cada combustible i si ara està oberta, segons el seu horari. |
-| **Zones** | El preu mínim, el mitjà i la benzinera més barata d'un municipi o a una certa distància d'un lloc. |
-| **De viatge** | Una zona que segueix el teu mòbil i et diu on posar benzina més barat allà on siguis. |
-| **Descomptes** | El preu que pagues de veritat amb la teva targeta de fidelització. |
-| **Cooperatives** | També les benzineres que només venen a socis o flotes. |
-| **Mapa** | Les teves benzineres a la targeta de mapa, amb un marcador per benzinera. |
-| **Automatitzacions** | L'acció `get_prices` i avisos quan baixa el preu o tanca una benzinera. |
+- **Les teves benzineres**: el preu de cada combustible i si ara està oberta, segons el seu horari.
+- **Zones**: el preu mínim, el mitjà i la benzinera més barata d'un municipi o a una certa distància d'un lloc.
+- **De viatge**: una zona que segueix el teu mòbil i et diu on posar benzina més barat allà on siguis.
+- **Descomptes**: el preu que pagues de veritat amb la teva targeta de fidelització.
+- **Cooperatives**: també les benzineres que només venen a socis o flotes.
+- **Mapa**: les teves benzineres a la targeta de mapa, amb un marcador per benzinera.
+- **Automatitzacions**: l'acció `get_prices` i avisos quan baixa el preu o tanca una benzinera.
 
 Està en català, castellà, gallec, basc i anglès.
 

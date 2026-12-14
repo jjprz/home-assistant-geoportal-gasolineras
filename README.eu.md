@@ -12,15 +12,13 @@ Home Assistant-erako integrazioa, **Espainiako gasolindegi guztien** prezioekin.
 
 ## Zer egin dezakezu
 
-| | |
-|---|---|
-| **Zure gasolindegiak** | Erregai bakoitzaren prezioa eta orain irekita dagoen, ordutegiaren arabera. |
-| **Eremuak** | Udalerri bateko edo leku batetik distantzia jakin bateko prezio minimoa, batez bestekoa eta gasolindegirik merkeena. |
-| **Bidaian** | Zure mugikorra jarraitzen duen eremu bat, zauden lekuan merkeen non hornitu esaten dizuna. |
-| **Deskontuak** | Zure fidelizazio-txartelarekin benetan ordaintzen duzun prezioa. |
-| **Kooperatibak** | Bazkideei edo flotei bakarrik saltzen dieten gasolindegiak ere bai. |
-| **Mapa** | Zure gasolindegiak mapa-txartelean, gasolindegi bakoitzeko markatzaile bat. |
-| **Automatizazioak** | `get_prices` ekintza eta abisuak prezioa jaistean edo gasolindegi bat ixtean. |
+- **Zure gasolindegiak**: erregai bakoitzaren prezioa eta orain irekita dagoen, ordutegiaren arabera.
+- **Eremuak**: udalerri bateko edo leku batetik distantzia jakin bateko prezio minimoa, batez bestekoa eta gasolindegirik merkeena.
+- **Bidaian**: zure mugikorra jarraitzen duen eremu bat, zauden lekuan merkeen non hornitu esaten dizuna.
+- **Deskontuak**: zure fidelizazio-txartelarekin benetan ordaintzen duzun prezioa.
+- **Kooperatibak**: bazkideei edo flotei bakarrik saltzen dieten gasolindegiak ere bai.
+- **Mapa**: zure gasolindegiak mapa-txartelean, gasolindegi bakoitzeko markatzaile bat.
+- **Automatizazioak**: `get_prices` ekintza eta abisuak prezioa jaistean edo gasolindegi bat ixtean.
 
 Euskaraz, gaztelaniaz, katalanez, galizieraz eta ingelesez dago.
 
@@ -132,7 +130,7 @@ Prezio bat igotzen edo jaisten ari den ikusteko, erabili **Estatistikak** (adibi
 
 ## Arazoak
 
-- **Ezin da konektatu**: Geoportal webgunea batzuetan motel dabil edo erori egiten da. Hurrengo eguneraketan berriro saiatzen da.
+- **Ezin da konektatu**: geoportal webgunea batzuetan motel dabil edo erori egiten da. Hurrengo eguneraketan berriro saiatzen da.
 - **Gasolindegi bat ez da jada agertzen**: ixten bada edo prezioak argitaratzeari uzten badio, eguneraketa batzuen ondoren abisu bat agertzen da **Ezarpenak** > **Sistema** > **Konponketak** atalean, ezabatzeko.
 - **Prezio-sentsore bat ez dago erabilgarri**: gasolindegiak erregai hori saltzeari utzi dio.
 

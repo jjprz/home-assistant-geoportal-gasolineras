@@ -12,15 +12,13 @@ Integración de Home Assistant cos prezos de **todas as gasolineiras de España*
 
 ## Que podes facer
 
-| | |
-|---|---|
-| **As túas gasolineiras** | O prezo de cada combustible e se agora está aberta, segundo o seu horario. |
-| **Zonas** | O prezo mínimo, o medio e a gasolineira máis barata dun concello ou a certa distancia dun lugar. |
-| **De viaxe** | Unha zona que segue o teu móbil e che di onde repostar máis barato alí onde esteas. |
-| **Descontos** | O prezo que pagas de verdade coa túa tarxeta de fidelización. |
-| **Cooperativas** | Tamén as gasolineiras que só venden a socios ou frotas. |
-| **Mapa** | As túas gasolineiras na tarxeta de mapa, cun marcador por gasolineira. |
-| **Automatizacións** | A acción `get_prices` e avisos cando baixa o prezo ou pecha unha gasolineira. |
+- **As túas gasolineiras**: o prezo de cada combustible e se agora está aberta, segundo o seu horario.
+- **Zonas**: o prezo mínimo, o medio e a gasolineira máis barata dun concello ou a certa distancia dun lugar.
+- **De viaxe**: unha zona que segue o teu móbil e che di onde repostar máis barato alí onde esteas.
+- **Descontos**: o prezo que pagas de verdade coa túa tarxeta de fidelización.
+- **Cooperativas**: tamén as gasolineiras que só venden a socios ou frotas.
+- **Mapa**: as túas gasolineiras na tarxeta de mapa, cun marcador por gasolineira.
+- **Automatizacións**: a acción `get_prices` e avisos cando baixa o prezo ou pecha unha gasolineira.
 
 Está en galego, castelán, catalán, éuscaro e inglés.
 

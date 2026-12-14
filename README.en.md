@@ -12,15 +12,13 @@ Home Assistant integration with the prices of **every fuel station in Spain**, f
 
 ## What you can do
 
-| | |
-|---|---|
-| **Your stations** | The price of each fuel, and whether the station is open now, from its opening hours. |
-| **Zones** | The lowest price, the average and the cheapest station of a municipality or within a distance of a place. |
-| **On a trip** | A zone that follows your phone and tells you where to fill up cheapest wherever you are. |
-| **Discounts** | The price you actually pay with your fuel card. |
-| **Cooperatives** | Also the stations that only sell to members or fleets. |
-| **Map** | Your stations on the map card, with one marker per station. |
-| **Automations** | The `get_prices` action, and alerts when a price drops or a station closes. |
+- **Your stations**: the price of each fuel, and whether the station is open now, from its opening hours.
+- **Zones**: the lowest price, the average and the cheapest station of a municipality or within a distance of a place.
+- **On a trip**: a zone that follows your phone and tells you where to fill up cheapest wherever you are.
+- **Discounts**: the price you actually pay with your fuel card.
+- **Cooperatives**: also the stations that only sell to members or fleets.
+- **Map**: your stations on the map card, with one marker per station.
+- **Automations**: the `get_prices` action, and alerts when a price drops or a station closes.
 
 Available in English, Spanish, Catalan, Galician and Basque.
 
