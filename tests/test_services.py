@@ -2,6 +2,7 @@
 
 from unittest.mock import AsyncMock
 
+from aioprecioscarburantes import PreciosCarburantesConnectionError, Station
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ServiceValidationError
 from homeassistant.setup import async_setup_component
@@ -9,6 +10,8 @@ import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.geoportal_gasolineras.const import DOMAIN
+
+from .conftest import load_station
 
 
 async def test_get_prices(
@@ -107,3 +110,22 @@ async def test_get_prices_with_discount(
         (s["station_id"], s["price"], s.get("discounted_price"))
         for s in response["stations"]  # type: ignore[union-attr]
     ] == [("9683", 1.802, 1.602), ("7370", 1.705, None)]
+
+
+async def test_get_prices_skips_unfetched(
+    hass: HomeAssistant, mock_client: AsyncMock, mock_config_entry: MockConfigEntry
+) -> None:
+    """Test a station that could not be fetched is left out."""
+
+    async def station_by_id(station_id: str) -> Station:
+        if station_id == "9683":
+            raise PreciosCarburantesConnectionError
+        return load_station(station_id)
+
+    mock_client.get_station_by_id.side_effect = station_by_id
+    mock_config_entry.add_to_hass(hass)
+    await hass.config_entries.async_setup(mock_config_entry.entry_id)
+    response = await hass.services.async_call(
+        DOMAIN, "get_prices", {}, blocking=True, return_response=True
+    )
+    assert [s["station_id"] for s in response["stations"]] == ["7370"]  # type: ignore[union-attr,index]

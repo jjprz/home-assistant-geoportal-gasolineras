@@ -80,6 +80,12 @@ class GeoportalGasolinerasData:
     zones: dict[str, dict[FuelType, ZoneData]] = field(default_factory=dict)
 
 
+def is_followed(station: ConfigSubentry, fuel: FuelType) -> bool:
+    """Return if a fuel of a station has sensors; all of them unless chosen."""
+    chosen: list[str] | None = station.data.get(CONF_FUELS)
+    return chosen is None or fuel.name.lower() in chosen
+
+
 def zone_fuels(zone: ConfigSubentry) -> list[FuelType]:
     """Return the fuels of a zone."""
     names: list[str] = zone.data.get(CONF_FUELS) or [zone.data[CONF_FUEL]]

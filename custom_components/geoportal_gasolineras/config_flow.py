@@ -12,8 +12,10 @@ from aioprecioscarburantes import (
 )
 from homeassistant.config_entries import (
     ConfigEntry,
+    ConfigEntryState,
     ConfigFlow,
     ConfigFlowResult,
+    ConfigSubentry,
     ConfigSubentryFlow,
     SubentryFlowResult,
 )
@@ -375,17 +377,37 @@ class StationSubentryFlow(_LocationSubentryFlow):
             ),
         )
 
+    def _sold_fuels(self, subentry: ConfigSubentry) -> list[str]:
+        """Return the fuels the station sells, and those chosen, in list order."""
+        names = set(subentry.data.get(CONF_FUELS, []))
+        entry = self._get_entry()
+        if entry.state is ConfigEntryState.LOADED:
+            station = entry.runtime_data.data.stations.get(
+                subentry.data[CONF_STATION_ID]
+            )
+            if station is not None:
+                names |= {fuel.name.lower() for fuel in station.prices}
+        return [fuel.name.lower() for fuel in FuelType if fuel.name.lower() in names]
+
     async def async_step_reconfigure(
         self, user_input: dict[str, Any] | None = None
     ) -> SubentryFlowResult:
         """Rename the station, show it on the map and set its discount."""
         subentry = self._get_reconfigure_subentry()
-        if user_input is not None:
+        sold = self._sold_fuels(subentry)
+        errors: dict[str, str] = {}
+        if user_input is not None and sold and not user_input.get(CONF_FUELS):
+            errors[CONF_FUELS] = "no_fuel"
+        elif user_input is not None:
             data = {
                 key: value
                 for key, value in subentry.data.items()
-                if key not in (CONF_DISCOUNT_CENTS, CONF_DISCOUNT_PERCENT)
+                if key not in (CONF_DISCOUNT_CENTS, CONF_DISCOUNT_PERCENT, CONF_FUELS)
             }
+            chosen = set(user_input.get(CONF_FUELS, []))
+            # All of them also follows the fuels it starts selling
+            if not chosen >= set(sold):
+                data[CONF_FUELS] = [fuel for fuel in sold if fuel in chosen]
             data[CONF_SHOW_ON_MAP] = user_input[CONF_SHOW_ON_MAP]
             # An empty or zero discount is not stored
             for key in (CONF_DISCOUNT_CENTS, CONF_DISCOUNT_PERCENT):
@@ -406,6 +428,16 @@ class StationSubentryFlow(_LocationSubentryFlow):
                         CONF_SHOW_ON_MAP,
                         default=subentry.data.get(CONF_SHOW_ON_MAP, False),
                     ): BooleanSelector(),
+                    vol.Required(
+                        CONF_FUELS, default=subentry.data.get(CONF_FUELS, sold)
+                    ): SelectSelector(
+                        SelectSelectorConfig(
+                            options=sold,
+                            translation_key="fuel",
+                            mode=SelectSelectorMode.LIST,
+                            multiple=True,
+                        )
+                    ),
                     vol.Optional(
                         CONF_DISCOUNT_CENTS,
                         description={
@@ -436,6 +468,7 @@ class StationSubentryFlow(_LocationSubentryFlow):
                     ),
                 }
             ),
+            errors=errors,
         )
 
 

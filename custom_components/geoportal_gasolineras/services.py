@@ -19,6 +19,7 @@ from .coordinator import (
     GeoportalGasolinerasConfigEntry,
     discounted_price,
     has_discount,
+    is_followed,
 )
 from .names import clean_address, municipality_name
 
@@ -46,7 +47,14 @@ async def _async_get_prices(call: ServiceCall) -> ServiceResponse:
     stations: list[dict[str, Any]] = []
     for subentry in entry.get_subentries_of_type(SUBENTRY_TYPE_STATION):
         station = data.stations.get(subentry.data[CONF_STATION_ID])
-        if station is None or (fuel is not None and fuel not in station.prices):
+        if station is None:
+            continue
+        prices = {
+            key: price
+            for key, price in station.prices.items()
+            if is_followed(subentry, key)
+        }
+        if fuel is not None and fuel not in prices:
             continue
         schedule = parse_schedule(station.schedule)
         item: dict[str, Any] = {
@@ -57,11 +65,9 @@ async def _async_get_prices(call: ServiceCall) -> ServiceResponse:
             "open": None if schedule is None else schedule.is_open(now),
         }
         if fuel is None:
-            item["prices"] = {
-                key.name.lower(): price for key, price in station.prices.items()
-            }
+            item["prices"] = {key.name.lower(): price for key, price in prices.items()}
         else:
-            item["price"] = station.prices[fuel]
+            item["price"] = prices[fuel]
         if has_discount(subentry):
             if fuel is None:
                 item["discounted_prices"] = {

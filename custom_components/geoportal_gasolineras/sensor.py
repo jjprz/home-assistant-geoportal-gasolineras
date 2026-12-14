@@ -37,6 +37,7 @@ from .coordinator import (
     ZoneData,
     discounted_price,
     has_discount,
+    is_followed,
     zone_fuels,
 )
 from .entity import StationEntity
@@ -92,6 +93,8 @@ async def async_setup_entry(
             entities: list[SensorEntity] = []
             discounted = has_discount(subentry)
             for fuel in station.prices:
+                if not is_followed(subentry, fuel):
+                    continue
                 if (station_id, fuel) not in added:
                     added.add((station_id, fuel))
                     entities.append(FuelPriceSensor(coordinator, subentry, fuel))

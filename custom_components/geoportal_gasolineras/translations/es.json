@@ -23,7 +23,8 @@
       "error": {
         "cannot_connect": "No se pudo conectar",
         "no_stations_nearby": "No quedan gasolineras por añadir a esa distancia.",
-        "station_not_found": "No hay ninguna gasolinera con este código."
+        "station_not_found": "No hay ninguna gasolinera con este código.",
+        "no_fuel": "Elige al menos un combustible."
       },
       "initiate_flow": {
         "reconfigure": "Reconfigurar gasolinera",
@@ -62,13 +63,15 @@
             "name": "Nombre",
             "show_on_map": "Mostrar en el mapa",
             "discount_cents": "Descuento (céntimos)",
-            "discount_percent": "Descuento (porcentaje)"
+            "discount_percent": "Descuento (porcentaje)",
+            "fuels": "Combustibles"
           },
           "data_description": {
             "name": "Nombre del dispositivo de la gasolinera.",
             "show_on_map": "Añade la ubicación a los sensores de precio para que salgan en la tarjeta de mapa.",
             "discount_cents": "Descuento por litro (o kilo) en céntimos, como el de una tarjeta de fidelización. Se añade un sensor con el precio descontado por cada combustible.",
-            "discount_percent": "Descuento en porcentaje del precio. Si pones los dos, primero se aplica el porcentaje."
+            "discount_percent": "Descuento en porcentaje del precio. Si pones los dos, primero se aplica el porcentaje.",
+            "fuels": "Combustibles con sensores. Si eliges todos, también se añaden los que empiece a vender."
           }
         },
         "station": {

@@ -1,5 +1,6 @@
 """The Spain fuel prices (Geoportal Gasolineras) integration."""
 
+from aioprecioscarburantes import FuelType
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import (
@@ -9,11 +10,12 @@ from homeassistant.helpers import (
 )
 from homeassistant.helpers.typing import ConfigType
 
-from .const import DOMAIN, SUBENTRY_TYPE_STATION
+from .const import CONF_STATION_ID, DOMAIN, SUBENTRY_TYPE_STATION
 from .coordinator import (
     GeoportalGasolinerasConfigEntry,
     GeoportalGasolinerasCoordinator,
     has_discount,
+    is_followed,
     removed_issue_id,
 )
 from .services import async_setup_services
@@ -72,14 +74,25 @@ def _async_remove_updated_at_sensors(
 def _async_remove_discount_sensors(
     hass: HomeAssistant, entry: GeoportalGasolinerasConfigEntry
 ) -> None:
-    """Delete the discounted price sensors of stations without a discount."""
-    without = {
-        subentry.subentry_id
+    """Delete the sensors of fuels not followed, and unused discounted prices."""
+    stations = {
+        subentry.subentry_id: subentry
         for subentry in entry.get_subentries_of_type(SUBENTRY_TYPE_STATION)
+    }
+    without = {
+        subentry_id
+        for subentry_id, subentry in stations.items()
         if not has_discount(subentry)
     }
     registry = er.async_get(hass)
     for entity in er.async_entries_for_config_entry(registry, entry.entry_id):
+        station = stations.get(entity.config_subentry_id or "")
+        if station is not None and entity.domain == "sensor":
+            key = entity.unique_id.removeprefix(f"{station.data[CONF_STATION_ID]}_")
+            fuel = FuelType.__members__.get(key.removesuffix("_discounted").upper())
+            if fuel is not None and not is_followed(station, fuel):
+                registry.async_remove(entity.entity_id)
+                continue
         # Discounts are for fuels, not for AdBlue
         if entity.unique_id.endswith("_adblue_discounted") or (
             entity.unique_id.endswith("_discounted")

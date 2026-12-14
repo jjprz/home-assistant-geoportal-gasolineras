@@ -16,6 +16,7 @@ from pytest_homeassistant_custom_component.common import (
 from custom_components.geoportal_gasolineras.const import (
     CONF_DISCOUNT_CENTS,
     CONF_DISCOUNT_PERCENT,
+    CONF_FUELS,
     CONF_SHOW_ON_MAP,
 )
 
@@ -249,3 +250,66 @@ async def test_no_discount_on_adblue(
         return_response=True,
     )
     assert "discounted_price" not in response["stations"][0]  # type: ignore[index]
+
+
+async def test_choose_fuels(
+    hass: HomeAssistant,
+    mock_client: AsyncMock,
+    mock_config_entry: MockConfigEntry,
+    entity_registry: er.EntityRegistry,
+) -> None:
+    """Test only the chosen fuels of a station have sensors."""
+    mock_config_entry.add_to_hass(hass)
+    await hass.config_entries.async_setup(mock_config_entry.entry_id)
+    await hass.async_block_till_done()
+    subentry = next(
+        s for s in mock_config_entry.subentries.values() if s.unique_id == "7370"
+    )
+    premium = "sensor.repsol_la_roda_de_andalucia_premium_diesel"
+
+    async def reconfigure(fuels: list[str]) -> dict:
+        result = await mock_config_entry.start_subentry_reconfigure_flow(
+            hass, subentry.subentry_id
+        )
+        options = result["data_schema"].schema[CONF_FUELS].config["options"]
+        assert options == ["diesel_a", "diesel_premium", "gasoline_95_e5"]
+        return await hass.config_entries.subentries.async_configure(
+            result["flow_id"],
+            {
+                CONF_NAME: subentry.title,
+                CONF_SHOW_ON_MAP: True,
+                CONF_FUELS: fuels,
+                CONF_DISCOUNT_CENTS: 10,
+            },
+        )
+
+    result = await reconfigure([])
+    assert result["errors"] == {CONF_FUELS: "no_fuel"}
+
+    await reconfigure(["diesel_a"])
+    await hass.async_block_till_done()
+    data = mock_config_entry.subentries[subentry.subentry_id].data
+    assert data[CONF_FUELS] == ["diesel_a"]
+    assert hass.states.get(REPSOL_DIESEL).state == "1.705"
+    assert hass.states.get(f"{REPSOL_DIESEL}_with_discount")
+    assert entity_registry.async_get(premium) is None
+    assert entity_registry.async_get(REPSOL_E5) is None
+
+    response = await hass.services.async_call(
+        "geoportal_gasolineras", "get_prices", {}, blocking=True, return_response=True
+    )
+    assert response["stations"][0]["prices"] == {"diesel_a": 1.705}  # type: ignore[index]
+    response = await hass.services.async_call(
+        "geoportal_gasolineras",
+        "get_prices",
+        {"fuel": "gasoline_95_e5"},
+        blocking=True,
+        return_response=True,
+    )
+    assert response["stations"] == []  # type: ignore[index]
+
+    # All of them again: nothing stored, so new fuels are followed too
+    await reconfigure(["diesel_a", "diesel_premium", "gasoline_95_e5"])
+    await hass.async_block_till_done()
+    assert CONF_FUELS not in mock_config_entry.subentries[subentry.subentry_id].data
+    assert hass.states.get(premium).state == "1.755"
