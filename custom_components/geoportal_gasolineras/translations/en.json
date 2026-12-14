@@ -8,7 +8,7 @@
         },
         "step": {
             "user": {
-                "description": "Follow the prices of Spanish fuel stations. After adding the integration, add stations with **Add fuel station**, or compare a whole municipality with **Add zone**."
+                "description": "Follow the prices of Spanish fuel stations. After adding the integration, add stations with **Add fuel station**, or compare an area with **Add zone**."
             }
         }
     },
@@ -180,7 +180,11 @@
     "entity": {
         "binary_sensor": {
             "open": {
-                "name": "Open"
+                "name": "Open",
+                "state": {
+                    "on": "Open",
+                    "off": "Closed"
+                }
             }
         },
         "sensor": {

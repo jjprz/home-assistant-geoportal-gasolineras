@@ -8,7 +8,7 @@
     },
     "step": {
       "user": {
-        "description": "Sigue los precios de gasolineras de España. Después de añadir la integración, añade gasolineras con **Añadir gasolinera** o compara un municipio entero con **Añadir zona**."
+        "description": "Sigue los precios de gasolineras de España. Después de añadir la integración, añade gasolineras con **Añadir gasolinera** o compara una zona con **Añadir zona**."
       }
     }
   },
@@ -180,7 +180,11 @@
   "entity": {
     "binary_sensor": {
       "open": {
-        "name": "Abierta"
+        "name": "Abierta",
+        "state": {
+          "on": "Abierta",
+          "off": "Cerrada"
+        }
       }
     },
     "sensor": {

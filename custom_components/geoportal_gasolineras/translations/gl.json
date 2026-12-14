@@ -1,0 +1,442 @@
+{
+  "config": {
+    "abort": {
+      "single_instance_allowed": "Xa está configurado. Só é posible unha configuración."
+    },
+    "error": {
+      "cannot_connect": "Non se puido conectar"
+    },
+    "step": {
+      "user": {
+        "description": "Segue os prezos das gasolineiras de España. Despois de engadir a integración, engade gasolineiras con **Engadir gasolineira** ou compara unha zona con **Engadir zona**."
+      }
+    }
+  },
+  "config_subentries": {
+    "station": {
+      "abort": {
+        "already_configured": "Esta gasolineira xa está engadida.",
+        "cannot_connect": "Non se puido conectar",
+        "no_stations": "Non quedan gasolineiras por engadir neste concello."
+      },
+      "entry_type": "Gasolineira",
+      "error": {
+        "cannot_connect": "Non se puido conectar",
+        "no_stations_nearby": "Non quedan gasolineiras por engadir a esa distancia.",
+        "station_not_found": "Non hai ningunha gasolineira con este código.",
+        "no_fuel": "Escolle polo menos un combustible."
+      },
+      "initiate_flow": {
+        "reconfigure": "Reconfigurar gasolineira",
+        "user": "Engadir gasolineira"
+      },
+      "step": {
+        "municipality": {
+          "data": {
+            "municipality_id": "Concello"
+          },
+          "data_description": {
+            "municipality_id": "Concello onde está a gasolineira."
+          }
+        },
+        "province": {
+          "data": {
+            "province_id": "Provincia"
+          },
+          "data_description": {
+            "province_id": "Provincia onde está a gasolineira."
+          }
+        },
+        "nearby": {
+          "data": {
+            "province_id": "Provincia",
+            "radius": "Distancia"
+          },
+          "data_description": {
+            "province_id": "Provincia onde está a gasolineira.",
+            "radius": "Distancia máxima desde a localización da túa casa."
+          },
+          "title": "Preto de casa"
+        },
+        "reconfigure": {
+          "data": {
+            "name": "Nome",
+            "show_on_map": "Amosar no mapa",
+            "discount_cents": "Desconto (céntimos)",
+            "discount_percent": "Desconto (porcentaxe)",
+            "fuels": "Combustibles"
+          },
+          "data_description": {
+            "name": "Nome do dispositivo da gasolineira.",
+            "show_on_map": "Engade a localización aos sensores de prezo para que saian na tarxeta de mapa.",
+            "discount_cents": "Desconto por litro (ou quilo) en céntimos, como o dunha tarxeta de fidelización. Engádese un sensor co prezo con desconto por cada combustible.",
+            "discount_percent": "Desconto en porcentaxe do prezo. Se pos os dous, primeiro aplícase a porcentaxe.",
+            "fuels": "Combustibles con sensores. Se os escolles todos, tamén se engaden os que comece a vender."
+          }
+        },
+        "station": {
+          "data": {
+            "station_id": "Gasolineira"
+          },
+          "data_description": {
+            "station_id": "Gasolineira da que queres seguir os prezos."
+          }
+        },
+        "station_code": {
+          "data": {
+            "station_id": "Código da gasolineira"
+          },
+          "data_description": {
+            "station_id": "Código da gasolineira; aparece na web do Geoportal Gasolineras."
+          }
+        },
+        "user": {
+          "description": "Escolle unha gasolineira dunha lista, preto da túa casa ou polo seu código.",
+          "menu_options": {
+            "nearby": "Preto de casa",
+            "province": "Escoller dunha lista",
+            "station_code": "Escribir o código"
+          }
+        }
+      }
+    },
+    "zone": {
+      "abort": {
+        "already_configured": "Esta zona xa está engadida. Para cambiar os seus combustibles, usa Reconfigurar no seu menú.",
+        "cannot_connect": "Non se puido conectar"
+      },
+      "entry_type": "Zona",
+      "initiate_flow": {
+        "user": "Engadir zona",
+        "reconfigure": "Reconfigurar zona"
+      },
+      "step": {
+        "fuel": {
+          "data": {
+            "fuels": "Combustibles"
+          },
+          "data_description": {
+            "fuels": "Combustibles dos que se comparan os prezos. Cada un ten os seus propios sensores."
+          }
+        },
+        "municipality": {
+          "data": {
+            "municipality_id": "Concello"
+          },
+          "data_description": {
+            "municipality_id": "Concello do que se comparan as gasolineiras."
+          }
+        },
+        "province": {
+          "data": {
+            "province_id": "Provincia"
+          },
+          "data_description": {
+            "province_id": "Provincia do concello."
+          }
+        },
+        "user": {
+          "description": "Compara os prezos dun combustible nun concello, ou a certa distancia dun lugar ou de alguén.",
+          "menu_options": {
+            "province": "Nun concello",
+            "area": "Por distancia"
+          }
+        },
+        "area": {
+          "description": "Compáranse as gasolineiras que están a esa distancia do lugar. Para seguir a alguén ou a un dispositivo, como o teu móbil nunha viaxe, escóllelo abaixo; entón o lugar non se usa.",
+          "data": {
+            "radius": "Distancia",
+            "location": "Lugar",
+            "entity_id": "Seguir a",
+            "name": "Nome",
+            "fuels": "Combustibles"
+          },
+          "data_description": {
+            "radius": "Compáranse as gasolineiras que están, como moito, a esta distancia.",
+            "location": "Centro da zona. Por defecto, a túa casa.",
+            "entity_id": "Opcional. Unha persoa ou un dispositivo; a zona móvese con el. Actualízase cando se move unha cuarta parte da distancia, como moito cada 5 minutos.",
+            "name": "Opcional. Por defecto, o combustible, a distancia e o lugar.",
+            "fuels": "Combustibles dos que se comparan os prezos. Cada un ten os seus propios sensores."
+          }
+        },
+        "reconfigure": {
+          "data": {
+            "name": "Nome",
+            "fuels": "Combustibles",
+            "radius": "Distancia"
+          },
+          "data_description": {
+            "name": "Nome do dispositivo da zona.",
+            "fuels": "Combustibles dos que se comparan os prezos. Cada un ten os seus propios sensores.",
+            "radius": "Compáranse as gasolineiras que están, como moito, a esta distancia."
+          }
+        }
+      },
+      "error": {
+        "no_fuel": "Escolle polo menos un combustible."
+      }
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "open": {
+        "name": "Aberta",
+        "state": {
+          "on": "Aberta",
+          "off": "Pechada"
+        }
+      }
+    },
+    "sensor": {
+      "adblue": {
+        "name": "AdBlue"
+      },
+      "ammonia": {
+        "name": "Amoníaco"
+      },
+      "biodiesel": {
+        "name": "Biodiésel"
+      },
+      "bioethanol": {
+        "name": "Bioetanol"
+      },
+      "compressed_biogas": {
+        "name": "Biogás comprimido"
+      },
+      "compressed_natural_gas": {
+        "name": "Gas natural comprimido"
+      },
+      "diesel_a": {
+        "name": "Gasóleo A"
+      },
+      "diesel_b": {
+        "name": "Gasóleo B"
+      },
+      "diesel_premium": {
+        "name": "Gasóleo Premium"
+      },
+      "gasoline_95_e10": {
+        "name": "Gasolina 95 E10"
+      },
+      "gasoline_95_e25": {
+        "name": "Gasolina 95 E25"
+      },
+      "gasoline_95_e5": {
+        "name": "Gasolina 95 E5"
+      },
+      "gasoline_95_e5_premium": {
+        "name": "Gasolina 95 E5 Premium"
+      },
+      "gasoline_95_e85": {
+        "name": "Gasolina 95 E85"
+      },
+      "gasoline_98_e10": {
+        "name": "Gasolina 98 E10"
+      },
+      "gasoline_98_e5": {
+        "name": "Gasolina 98 E5"
+      },
+      "hydrogen": {
+        "name": "Hidróxeno"
+      },
+      "liquefied_biogas": {
+        "name": "Biogás licuado"
+      },
+      "liquefied_natural_gas": {
+        "name": "Gas natural licuado"
+      },
+      "lpg": {
+        "name": "GLP"
+      },
+      "methanol": {
+        "name": "Metanol"
+      },
+      "renewable_diesel": {
+        "name": "Diésel renovable"
+      },
+      "renewable_gasoline": {
+        "name": "Gasolina renovable"
+      },
+      "average_price": {
+        "name": "Prezo medio"
+      },
+      "cheapest_station": {
+        "name": "Gasolineira máis barata",
+        "state_attributes": {
+          "price": {
+            "name": "Prezo"
+          },
+          "station_id": {
+            "name": "Código da gasolineira"
+          },
+          "stations": {
+            "name": "Gasolineiras"
+          },
+          "distance": {
+            "name": "Distancia"
+          }
+        }
+      },
+      "lowest_price": {
+        "name": "Prezo mínimo"
+      },
+      "adblue_discounted": {
+        "name": "AdBlue con desconto"
+      },
+      "ammonia_discounted": {
+        "name": "Amoníaco con desconto"
+      },
+      "biodiesel_discounted": {
+        "name": "Biodiésel con desconto"
+      },
+      "bioethanol_discounted": {
+        "name": "Bioetanol con desconto"
+      },
+      "compressed_biogas_discounted": {
+        "name": "Biogás comprimido con desconto"
+      },
+      "liquefied_biogas_discounted": {
+        "name": "Biogás licuado con desconto"
+      },
+      "renewable_diesel_discounted": {
+        "name": "Diésel renovable con desconto"
+      },
+      "compressed_natural_gas_discounted": {
+        "name": "Gas natural comprimido con desconto"
+      },
+      "liquefied_natural_gas_discounted": {
+        "name": "Gas natural licuado con desconto"
+      },
+      "lpg_discounted": {
+        "name": "GLP con desconto"
+      },
+      "diesel_a_discounted": {
+        "name": "Gasóleo A con desconto"
+      },
+      "diesel_b_discounted": {
+        "name": "Gasóleo B con desconto"
+      },
+      "diesel_premium_discounted": {
+        "name": "Gasóleo Premium con desconto"
+      },
+      "gasoline_95_e10_discounted": {
+        "name": "Gasolina 95 E10 con desconto"
+      },
+      "gasoline_95_e25_discounted": {
+        "name": "Gasolina 95 E25 con desconto"
+      },
+      "gasoline_95_e5_discounted": {
+        "name": "Gasolina 95 E5 con desconto"
+      },
+      "gasoline_95_e5_premium_discounted": {
+        "name": "Gasolina 95 E5 Premium con desconto"
+      },
+      "gasoline_95_e85_discounted": {
+        "name": "Gasolina 95 E85 con desconto"
+      },
+      "gasoline_98_e10_discounted": {
+        "name": "Gasolina 98 E10 con desconto"
+      },
+      "gasoline_98_e5_discounted": {
+        "name": "Gasolina 98 E5 con desconto"
+      },
+      "renewable_gasoline_discounted": {
+        "name": "Gasolina renovable con desconto"
+      },
+      "hydrogen_discounted": {
+        "name": "Hidróxeno con desconto"
+      },
+      "methanol_discounted": {
+        "name": "Metanol con desconto"
+      },
+      "lowest_price_of_fuel": {
+        "name": "Prezo mínimo de {fuel}"
+      },
+      "average_price_of_fuel": {
+        "name": "Prezo medio de {fuel}"
+      },
+      "cheapest_station_of_fuel": {
+        "name": "Gasolineira máis barata de {fuel}",
+        "state_attributes": {
+          "price": {
+            "name": "Prezo"
+          },
+          "station_id": {
+            "name": "Código da gasolineira"
+          },
+          "stations": {
+            "name": "Gasolineiras"
+          },
+          "distance": {
+            "name": "Distancia"
+          }
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "cannot_connect": {
+      "message": "Erro ao comunicarse co servizo Geoportal Gasolineras."
+    },
+    "not_loaded": {
+      "message": "Spain fuel prices non está configurado."
+    }
+  },
+  "issues": {
+    "station_removed": {
+      "fix_flow": {
+        "abort": {
+          "station_already_removed": "A gasolineira xa se borrara."
+        },
+        "step": {
+          "confirm": {
+            "description": "O Geoportal xa non publica a gasolineira {name}; pode que pechase. Preme **Enviar** para borrala.",
+            "title": "A gasolineira {name} xa non aparece"
+          }
+        }
+      },
+      "title": "A gasolineira {name} xa non aparece"
+    }
+  },
+  "selector": {
+    "fuel": {
+      "options": {
+        "adblue": "AdBlue",
+        "ammonia": "Amoníaco",
+        "biodiesel": "Biodiésel",
+        "bioethanol": "Bioetanol",
+        "compressed_biogas": "Biogás comprimido",
+        "compressed_natural_gas": "Gas natural comprimido",
+        "diesel_a": "Gasóleo A",
+        "diesel_b": "Gasóleo B",
+        "diesel_premium": "Gasóleo Premium",
+        "gasoline_95_e10": "Gasolina 95 E10",
+        "gasoline_95_e25": "Gasolina 95 E25",
+        "gasoline_95_e5": "Gasolina 95 E5",
+        "gasoline_95_e5_premium": "Gasolina 95 E5 Premium",
+        "gasoline_95_e85": "Gasolina 95 E85",
+        "gasoline_98_e10": "Gasolina 98 E10",
+        "gasoline_98_e5": "Gasolina 98 E5",
+        "hydrogen": "Hidróxeno",
+        "liquefied_biogas": "Biogás licuado",
+        "liquefied_natural_gas": "Gas natural licuado",
+        "lpg": "GLP",
+        "methanol": "Metanol",
+        "renewable_diesel": "Diésel renovable",
+        "renewable_gasoline": "Gasolina renovable"
+      }
+    }
+  },
+  "services": {
+    "get_prices": {
+      "description": "Devolve os prezos das túas gasolineiras; se escolles un combustible, da máis barata á máis cara.",
+      "fields": {
+        "fuel": {
+          "description": "Só as gasolineiras que venden este combustible, co seu prezo.",
+          "name": "Combustible"
+        }
+      },
+      "name": "Obter prezos"
+    }
+  }
+}

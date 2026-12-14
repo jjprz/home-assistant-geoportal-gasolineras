@@ -1,0 +1,442 @@
+{
+  "config": {
+    "abort": {
+      "single_instance_allowed": "Dagoeneko konfiguratuta dago. Konfigurazio bakarra izan daiteke."
+    },
+    "error": {
+      "cannot_connect": "Ezin izan da konektatu"
+    },
+    "step": {
+      "user": {
+        "description": "Jarraitu Espainiako gasolindegien prezioak. Integrazioa gehitu ondoren, gehitu gasolindegiak **Gehitu gasolindegia** aukerarekin edo konparatu eremu bat **Gehitu eremua** aukerarekin."
+      }
+    }
+  },
+  "config_subentries": {
+    "station": {
+      "abort": {
+        "already_configured": "Gasolindegi hau dagoeneko gehituta dago.",
+        "cannot_connect": "Ezin izan da konektatu",
+        "no_stations": "Ez dago gehitzeko gasolindegirik udalerri honetan."
+      },
+      "entry_type": "Gasolindegia",
+      "error": {
+        "cannot_connect": "Ezin izan da konektatu",
+        "no_stations_nearby": "Ez dago gehitzeko gasolindegirik distantzia horretan.",
+        "station_not_found": "Ez dago kode hau duen gasolindegirik.",
+        "no_fuel": "Aukeratu gutxienez erregai bat."
+      },
+      "initiate_flow": {
+        "reconfigure": "Birkonfiguratu gasolindegia",
+        "user": "Gehitu gasolindegia"
+      },
+      "step": {
+        "municipality": {
+          "data": {
+            "municipality_id": "Udalerria"
+          },
+          "data_description": {
+            "municipality_id": "Gasolindegia dagoen udalerria."
+          }
+        },
+        "province": {
+          "data": {
+            "province_id": "Probintzia"
+          },
+          "data_description": {
+            "province_id": "Gasolindegia dagoen probintzia."
+          }
+        },
+        "nearby": {
+          "data": {
+            "province_id": "Probintzia",
+            "radius": "Distantzia"
+          },
+          "data_description": {
+            "province_id": "Gasolindegia dagoen probintzia.",
+            "radius": "Zure etxearen kokapenetik gehieneko distantzia."
+          },
+          "title": "Etxetik gertu"
+        },
+        "reconfigure": {
+          "data": {
+            "name": "Izena",
+            "show_on_map": "Erakutsi mapan",
+            "discount_cents": "Deskontua (zentimoak)",
+            "discount_percent": "Deskontua (ehunekoa)",
+            "fuels": "Erregaiak"
+          },
+          "data_description": {
+            "name": "Gasolindegiaren gailuaren izena.",
+            "show_on_map": "Gehitu kokapena prezio-sentsoreei, mapa-txartelean ager daitezen.",
+            "discount_cents": "Litroko (edo kiloko) deskontua zentimotan, fidelizazio-txartel batena bezala. Erregai bakoitzeko deskontuko prezioa duen sentsore bat gehitzen da.",
+            "discount_percent": "Prezioaren ehuneko deskontua. Biak jartzen badituzu, ehunekoa aplikatzen da lehenik.",
+            "fuels": "Sentsoreak dituzten erregaiak. Guztiak aukeratzen badituzu, saltzen hasten diren berriak ere gehitzen dira."
+          }
+        },
+        "station": {
+          "data": {
+            "station_id": "Gasolindegia"
+          },
+          "data_description": {
+            "station_id": "Prezioak jarraitu nahi dituzun gasolindegia."
+          }
+        },
+        "station_code": {
+          "data": {
+            "station_id": "Gasolindegiaren kodea"
+          },
+          "data_description": {
+            "station_id": "Gasolindegiaren kodea; Geoportal Gasolineras webgunean agertzen da."
+          }
+        },
+        "user": {
+          "description": "Aukeratu gasolindegi bat zerrenda batetik, zure etxetik gertu edo bere kodearen bidez.",
+          "menu_options": {
+            "nearby": "Etxetik gertu",
+            "province": "Aukeratu zerrenda batetik",
+            "station_code": "Idatzi kodea"
+          }
+        }
+      }
+    },
+    "zone": {
+      "abort": {
+        "already_configured": "Eremu hau dagoeneko gehituta dago. Erregaiak aldatzeko, erabili Birkonfiguratu bere menuan.",
+        "cannot_connect": "Ezin izan da konektatu"
+      },
+      "entry_type": "Eremua",
+      "initiate_flow": {
+        "user": "Gehitu eremua",
+        "reconfigure": "Birkonfiguratu eremua"
+      },
+      "step": {
+        "fuel": {
+          "data": {
+            "fuels": "Erregaiak"
+          },
+          "data_description": {
+            "fuels": "Prezioak konparatzen diren erregaiak. Bakoitzak bere sentsoreak ditu."
+          }
+        },
+        "municipality": {
+          "data": {
+            "municipality_id": "Udalerria"
+          },
+          "data_description": {
+            "municipality_id": "Gasolindegiak konparatzen diren udalerria."
+          }
+        },
+        "province": {
+          "data": {
+            "province_id": "Probintzia"
+          },
+          "data_description": {
+            "province_id": "Udalerriaren probintzia."
+          }
+        },
+        "user": {
+          "description": "Konparatu erregai baten prezioak udalerri batean, edo leku batetik edo norbaitengandik distantzia jakin batera.",
+          "menu_options": {
+            "province": "Udalerri batean",
+            "area": "Distantziaren arabera"
+          }
+        },
+        "area": {
+          "description": "Lekutik distantzia horretan dauden gasolindegiak konparatzen dira. Norbait edo gailu bat jarraitzeko, bidaia batean zure mugikorra adibidez, aukeratu behean; orduan lekua ez da erabiltzen.",
+          "data": {
+            "radius": "Distantzia",
+            "location": "Lekua",
+            "entity_id": "Jarraitu",
+            "name": "Izena",
+            "fuels": "Erregaiak"
+          },
+          "data_description": {
+            "radius": "Gehienez distantzia honetan dauden gasolindegiak konparatzen dira.",
+            "location": "Eremuaren erdigunea. Lehenespenez, zure etxea.",
+            "entity_id": "Aukerakoa. Pertsona bat edo gailu bat; eremua harekin mugitzen da. Distantziaren laurdena mugitzen denean eguneratzen da, gehienez 5 minuturo.",
+            "name": "Aukerakoa. Lehenespenez, erregaia, distantzia eta lekua.",
+            "fuels": "Prezioak konparatzen diren erregaiak. Bakoitzak bere sentsoreak ditu."
+          }
+        },
+        "reconfigure": {
+          "data": {
+            "name": "Izena",
+            "fuels": "Erregaiak",
+            "radius": "Distantzia"
+          },
+          "data_description": {
+            "name": "Eremuaren gailuaren izena.",
+            "fuels": "Prezioak konparatzen diren erregaiak. Bakoitzak bere sentsoreak ditu.",
+            "radius": "Gehienez distantzia honetan dauden gasolindegiak konparatzen dira."
+          }
+        }
+      },
+      "error": {
+        "no_fuel": "Aukeratu gutxienez erregai bat."
+      }
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "open": {
+        "name": "Irekita",
+        "state": {
+          "on": "Irekita",
+          "off": "Itxita"
+        }
+      }
+    },
+    "sensor": {
+      "adblue": {
+        "name": "AdBlue"
+      },
+      "ammonia": {
+        "name": "Amoniakoa"
+      },
+      "biodiesel": {
+        "name": "Biodiesela"
+      },
+      "bioethanol": {
+        "name": "Bioetanola"
+      },
+      "compressed_biogas": {
+        "name": "Biogas konprimitua"
+      },
+      "compressed_natural_gas": {
+        "name": "Gas natural konprimitua"
+      },
+      "diesel_a": {
+        "name": "A gasolioa"
+      },
+      "diesel_b": {
+        "name": "B gasolioa"
+      },
+      "diesel_premium": {
+        "name": "Premium gasolioa"
+      },
+      "gasoline_95_e10": {
+        "name": "95 E10 gasolina"
+      },
+      "gasoline_95_e25": {
+        "name": "95 E25 gasolina"
+      },
+      "gasoline_95_e5": {
+        "name": "95 E5 gasolina"
+      },
+      "gasoline_95_e5_premium": {
+        "name": "95 E5 Premium gasolina"
+      },
+      "gasoline_95_e85": {
+        "name": "95 E85 gasolina"
+      },
+      "gasoline_98_e10": {
+        "name": "98 E10 gasolina"
+      },
+      "gasoline_98_e5": {
+        "name": "98 E5 gasolina"
+      },
+      "hydrogen": {
+        "name": "Hidrogenoa"
+      },
+      "liquefied_biogas": {
+        "name": "Biogas likidotua"
+      },
+      "liquefied_natural_gas": {
+        "name": "Gas natural likidotua"
+      },
+      "lpg": {
+        "name": "GLP"
+      },
+      "methanol": {
+        "name": "Metanola"
+      },
+      "renewable_diesel": {
+        "name": "Diesel berriztagarria"
+      },
+      "renewable_gasoline": {
+        "name": "Gasolina berriztagarria"
+      },
+      "average_price": {
+        "name": "Batez besteko prezioa"
+      },
+      "cheapest_station": {
+        "name": "Gasolindegirik merkeena",
+        "state_attributes": {
+          "price": {
+            "name": "Prezioa"
+          },
+          "station_id": {
+            "name": "Gasolindegiaren kodea"
+          },
+          "stations": {
+            "name": "Gasolindegiak"
+          },
+          "distance": {
+            "name": "Distantzia"
+          }
+        }
+      },
+      "lowest_price": {
+        "name": "Prezio minimoa"
+      },
+      "adblue_discounted": {
+        "name": "AdBlue deskontuarekin"
+      },
+      "ammonia_discounted": {
+        "name": "Amoniakoa deskontuarekin"
+      },
+      "biodiesel_discounted": {
+        "name": "Biodiesela deskontuarekin"
+      },
+      "bioethanol_discounted": {
+        "name": "Bioetanola deskontuarekin"
+      },
+      "compressed_biogas_discounted": {
+        "name": "Biogas konprimitua deskontuarekin"
+      },
+      "liquefied_biogas_discounted": {
+        "name": "Biogas likidotua deskontuarekin"
+      },
+      "renewable_diesel_discounted": {
+        "name": "Diesel berriztagarria deskontuarekin"
+      },
+      "compressed_natural_gas_discounted": {
+        "name": "Gas natural konprimitua deskontuarekin"
+      },
+      "liquefied_natural_gas_discounted": {
+        "name": "Gas natural likidotua deskontuarekin"
+      },
+      "lpg_discounted": {
+        "name": "GLP deskontuarekin"
+      },
+      "diesel_a_discounted": {
+        "name": "A gasolioa deskontuarekin"
+      },
+      "diesel_b_discounted": {
+        "name": "B gasolioa deskontuarekin"
+      },
+      "diesel_premium_discounted": {
+        "name": "Premium gasolioa deskontuarekin"
+      },
+      "gasoline_95_e10_discounted": {
+        "name": "95 E10 gasolina deskontuarekin"
+      },
+      "gasoline_95_e25_discounted": {
+        "name": "95 E25 gasolina deskontuarekin"
+      },
+      "gasoline_95_e5_discounted": {
+        "name": "95 E5 gasolina deskontuarekin"
+      },
+      "gasoline_95_e5_premium_discounted": {
+        "name": "95 E5 Premium gasolina deskontuarekin"
+      },
+      "gasoline_95_e85_discounted": {
+        "name": "95 E85 gasolina deskontuarekin"
+      },
+      "gasoline_98_e10_discounted": {
+        "name": "98 E10 gasolina deskontuarekin"
+      },
+      "gasoline_98_e5_discounted": {
+        "name": "98 E5 gasolina deskontuarekin"
+      },
+      "renewable_gasoline_discounted": {
+        "name": "Gasolina berriztagarria deskontuarekin"
+      },
+      "hydrogen_discounted": {
+        "name": "Hidrogenoa deskontuarekin"
+      },
+      "methanol_discounted": {
+        "name": "Metanola deskontuarekin"
+      },
+      "lowest_price_of_fuel": {
+        "name": "{fuel}: prezio minimoa"
+      },
+      "average_price_of_fuel": {
+        "name": "{fuel}: batez besteko prezioa"
+      },
+      "cheapest_station_of_fuel": {
+        "name": "{fuel}: gasolindegirik merkeena",
+        "state_attributes": {
+          "price": {
+            "name": "Prezioa"
+          },
+          "station_id": {
+            "name": "Gasolindegiaren kodea"
+          },
+          "stations": {
+            "name": "Gasolindegiak"
+          },
+          "distance": {
+            "name": "Distantzia"
+          }
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "cannot_connect": {
+      "message": "Errorea Geoportal Gasolineras zerbitzuarekin komunikatzean."
+    },
+    "not_loaded": {
+      "message": "Spain fuel prices ez dago konfiguratuta."
+    }
+  },
+  "issues": {
+    "station_removed": {
+      "fix_flow": {
+        "abort": {
+          "station_already_removed": "Gasolindegia dagoeneko ezabatuta zegoen."
+        },
+        "step": {
+          "confirm": {
+            "description": "Geoportalak ez du jada {name} gasolindegia argitaratzen; agian itxi egin da. Sakatu **Bidali** ezabatzeko.",
+            "title": "{name} gasolindegia ez da jada agertzen"
+          }
+        }
+      },
+      "title": "{name} gasolindegia ez da jada agertzen"
+    }
+  },
+  "selector": {
+    "fuel": {
+      "options": {
+        "adblue": "AdBlue",
+        "ammonia": "Amoniakoa",
+        "biodiesel": "Biodiesela",
+        "bioethanol": "Bioetanola",
+        "compressed_biogas": "Biogas konprimitua",
+        "compressed_natural_gas": "Gas natural konprimitua",
+        "diesel_a": "A gasolioa",
+        "diesel_b": "B gasolioa",
+        "diesel_premium": "Premium gasolioa",
+        "gasoline_95_e10": "95 E10 gasolina",
+        "gasoline_95_e25": "95 E25 gasolina",
+        "gasoline_95_e5": "95 E5 gasolina",
+        "gasoline_95_e5_premium": "95 E5 Premium gasolina",
+        "gasoline_95_e85": "95 E85 gasolina",
+        "gasoline_98_e10": "98 E10 gasolina",
+        "gasoline_98_e5": "98 E5 gasolina",
+        "hydrogen": "Hidrogenoa",
+        "liquefied_biogas": "Biogas likidotua",
+        "liquefied_natural_gas": "Gas natural likidotua",
+        "lpg": "GLP",
+        "methanol": "Metanola",
+        "renewable_diesel": "Diesel berriztagarria",
+        "renewable_gasoline": "Gasolina berriztagarria"
+      }
+    }
+  },
+  "services": {
+    "get_prices": {
+      "description": "Zure gasolindegien prezioak itzultzen ditu; erregai bat aukeratzen baduzu, merkeenetik garestienera.",
+      "fields": {
+        "fuel": {
+          "description": "Erregai hau saltzen duten gasolindegiak bakarrik, beren prezioarekin.",
+          "name": "Erregaia"
+        }
+      },
+      "name": "Lortu prezioak"
+    }
+  }
+}
