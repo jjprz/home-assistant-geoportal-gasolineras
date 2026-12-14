@@ -30,7 +30,7 @@ On the **Spain fuel prices** integration page, select **Add fuel station** and c
 
 - **Choose from a list**: province, municipality and fuel station. Stations that only sell to members or fleets, such as agricultural cooperatives, are listed too.
 - **Near home**: a province and a distance; stations within that distance of your home location are listed, closest first.
-- **Enter the station code**: the code is the number at the end of the address of the station page on the Geoportal Gasolineras website.
+- **Enter the station code**: search the station on the [Geoportal Gasolineras](https://geoportalgasolineras.es) map and open its page; the code is the number in the page address.
 
 Each station is a device named after its brand and municipality, such as "Repsol La Roda de Andalucía". To rename it or show it on the map, select **Reconfigure** in its menu.
 
@@ -62,7 +62,7 @@ data:
 response_variable: prices
 ```
 
-Each item of `stations` has `name`, `station_id`, `address`, `municipality` and `open`, plus `price` when a fuel is given, or `prices` with every fuel otherwise.
+Each item of `stations` has `name`, `station_id`, `address`, `municipality` and `open`, plus `price` when a fuel is given, or `prices` with every fuel otherwise. Stations with a discount also have `discounted_price` or `discounted_prices`.
 
 ## Examples
 
@@ -93,6 +93,8 @@ sequence:
         {% set cheapest = prices.stations | selectattr('open') | first %}
         {{ cheapest.name }}: {{ cheapest.price }} €/L
 ```
+
+Follow the trend of a price with the built-in helpers: **Statistics** (for example, the change over the last 7 days) or **Trend** (on while the price keeps rising or falling). Create them in **Settings** > **Devices & services** > **Helpers**.
 
 ## Data updates
 

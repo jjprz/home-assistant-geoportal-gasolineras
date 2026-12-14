@@ -28,7 +28,7 @@ En la página de la integración, pulsa **Añadir gasolinera** y elige cómo bus
 
 - **Elegir de una lista**: provincia, municipio y gasolinera. También salen las que solo venden a socios o flotas, como las cooperativas.
 - **Cerca de casa**: una provincia y una distancia; salen las gasolineras a esa distancia de tu casa, de la más cercana a la más lejana.
-- **Escribir el código**: el código es el número del final de la dirección de la ficha de la gasolinera en la web del Geoportal.
+- **Escribir el código**: busca la gasolinera en el mapa del [Geoportal Gasolineras](https://geoportalgasolineras.es) y abre su ficha; el código es el número que aparece en la dirección de la página.
 
 Cada gasolinera es un dispositivo con su marca y su municipio, por ejemplo «Repsol La Roda de Andalucía». Para cambiarle el nombre o mostrarla en el mapa, usa **Reconfigurar** en su menú.
 
@@ -60,7 +60,39 @@ data:
 response_variable: prices
 ```
 
-Cada elemento de `stations` tiene `name`, `station_id`, `address`, `municipality` y `open`, más `price` si eliges combustible, o `prices` con todos si no.
+Cada elemento de `stations` tiene `name`, `station_id`, `address`, `municipality` y `open`, más `price` si eliges combustible, o `prices` con todos si no. Las gasolineras con descuento tienen además `discounted_price` o `discounted_prices`.
+
+## Ejemplos
+
+Avisar cuando el gasóleo esté barato:
+
+```yaml
+triggers:
+  - trigger: numeric_state
+    entity_id: sensor.repsol_la_roda_de_andalucia_gasoleo_a
+    below: 1.5
+actions:
+  - action: notify.mobile_app_telefono
+    data:
+      message: "El gasóleo A está a {{ states('sensor.repsol_la_roda_de_andalucia_gasoleo_a') }} €/L"
+```
+
+Decir cuál es la gasolinera abierta más barata:
+
+```yaml
+sequence:
+  - action: geoportal_gasolineras.get_prices
+    data:
+      fuel: diesel_a
+    response_variable: prices
+  - action: notify.mobile_app_telefono
+    data:
+      message: >
+        {% set barata = prices.stations | selectattr('open') | first %}
+        {{ barata.name }}: {{ barata.price }} €/L
+```
+
+Para seguir la tendencia de un precio usa los ayudantes de Home Assistant: **Estadísticas** (por ejemplo, cuánto ha cambiado en los últimos 7 días) o **Tendencia** (se enciende mientras el precio sube o baja). Se crean en **Ajustes** > **Dispositivos y servicios** > **Ayudantes**.
 
 ## Actualización de datos
 
