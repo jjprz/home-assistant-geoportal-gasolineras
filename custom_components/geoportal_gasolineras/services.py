@@ -20,6 +20,7 @@ from .coordinator import (
     discounted_price,
     has_discount,
     is_followed,
+    subentries_of_type,
 )
 from .names import clean_address, municipality_name
 
@@ -45,7 +46,7 @@ async def _async_get_prices(call: ServiceCall) -> ServiceResponse:
     now = dt_util.now()
 
     stations: list[dict[str, Any]] = []
-    for subentry in entry.get_subentries_of_type(SUBENTRY_TYPE_STATION):
+    for subentry in subentries_of_type(entry, SUBENTRY_TYPE_STATION):
         station = data.stations.get(subentry.data[CONF_STATION_ID])
         if station is None:
             continue

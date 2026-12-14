@@ -11,7 +11,7 @@ from homeassistant.helpers.event import async_track_point_in_utc_time
 from homeassistant.util import dt as dt_util
 
 from .const import CONF_STATION_ID, SUBENTRY_TYPE_STATION
-from .coordinator import GeoportalGasolinerasConfigEntry
+from .coordinator import GeoportalGasolinerasConfigEntry, subentries_of_type
 from .entity import StationEntity
 
 # Coordinator is used to centralize the data updates
@@ -29,7 +29,7 @@ async def async_setup_entry(
 
     @callback
     def async_add_open_sensors() -> None:
-        for subentry in entry.get_subentries_of_type(SUBENTRY_TYPE_STATION):
+        for subentry in subentries_of_type(entry, SUBENTRY_TYPE_STATION):
             station_id: str = subentry.data[CONF_STATION_ID]
             if station_id in added or station_id not in coordinator.data.stations:
                 continue

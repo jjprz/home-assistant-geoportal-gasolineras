@@ -82,6 +82,15 @@ class GeoportalGasolinerasData:
     zones: dict[str, dict[FuelType, ZoneData]] = field(default_factory=dict)
 
 
+def subentries_of_type(entry: ConfigEntry, subentry_type: str) -> list[ConfigSubentry]:
+    """Return the subentries of a type (ConfigEntry has a method since 2026)."""
+    return [
+        subentry
+        for subentry in entry.subentries.values()
+        if subentry.subentry_type == subentry_type
+    ]
+
+
 def is_followed(station: ConfigSubentry, fuel: FuelType) -> bool:
     """Return if a fuel of a station has sensors; all of them unless chosen."""
     chosen: list[str] | None = station.data.get(CONF_FUELS)
@@ -179,8 +188,8 @@ class GeoportalGasolinerasCoordinator(DataUpdateCoordinator[GeoportalGasolineras
         entities become unavailable.
         """
         entry = self.config_entry
-        stations = entry.get_subentries_of_type(SUBENTRY_TYPE_STATION)
-        zones = entry.get_subentries_of_type(SUBENTRY_TYPE_ZONE)
+        stations = subentries_of_type(entry, SUBENTRY_TYPE_STATION)
+        zones = subentries_of_type(entry, SUBENTRY_TYPE_ZONE)
         zone_fuels_list = [(zone, fuel) for zone in zones for fuel in zone_fuels(zone)]
         results = await asyncio.gather(
             *(
@@ -236,7 +245,7 @@ class GeoportalGasolinerasCoordinator(DataUpdateCoordinator[GeoportalGasolineras
         """
         zones = [
             zone
-            for zone in self.config_entry.get_subentries_of_type(SUBENTRY_TYPE_ZONE)
+            for zone in subentries_of_type(self.config_entry, SUBENTRY_TYPE_ZONE)
             if CONF_ENTITY_ID in zone.data
         ]
         if not zones:

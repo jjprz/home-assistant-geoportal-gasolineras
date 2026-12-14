@@ -26,7 +26,7 @@ Está en galego, castelán, catalán, éuscaro e inglés.
 
 ## Instalación
 
-Precisa Home Assistant 2026.11 ou posterior.
+Precisa Home Assistant 2025.9 ou posterior. Desde a 2026.11 instálase desde o Marketplace; en versións anteriores, desde HACS.
 
 <!-- ha-marketplace:exclude-start -->
 [![Abrir no Marketplace do teu Home Assistant](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=jjprz&repository=home-assistant-geoportal-gasolineras&category=integration)

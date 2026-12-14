@@ -26,7 +26,7 @@ Euskaraz, gaztelaniaz, katalanez, galizieraz eta ingelesez dago.
 
 ## Instalazioa
 
-Home Assistant 2026.11 edo berriagoa behar du.
+Home Assistant 2025.9 edo berriagoa behar du. 2026.11 bertsiotik aurrera Marketplace-tik instalatzen da; aurreko bertsioetan, HACS-etik.
 
 <!-- ha-marketplace:exclude-start -->
 [![Ireki zure Home Assistant-eko Marketplace-n](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=jjprz&repository=home-assistant-geoportal-gasolineras&category=integration)

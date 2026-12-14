@@ -32,3 +32,14 @@ jobs:
       - run: ruff check .
       - run: ruff format --check .
       - run: pytest --cov=custom_components.geoportal_gasolineras --cov-fail-under=100
+
+  # The oldest Home Assistant supported (hacs.json)
+  tests-oldest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install pytest-homeassistant-custom-component==0.13.275 "pycares<5" "$(grep aioprecioscarburantes requirements_test.txt)"
+      - run: pytest

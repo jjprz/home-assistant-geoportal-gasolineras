@@ -39,6 +39,7 @@ from .coordinator import (
     has_discount,
     is_followed,
     map_fuel,
+    subentries_of_type,
     zone_fuels,
 )
 from .entity import StationEntity
@@ -73,7 +74,7 @@ async def async_setup_entry(
     coordinator = entry.runtime_data
     added: set[tuple[str, str]] = set()
 
-    for zone in entry.get_subentries_of_type(SUBENTRY_TYPE_ZONE):
+    for zone in subentries_of_type(entry, SUBENTRY_TYPE_ZONE):
         fuels = zone_fuels(zone)
         async_add_entities(
             (
@@ -87,7 +88,7 @@ async def async_setup_entry(
     @callback
     def async_add_station_sensors() -> None:
         """Add sensors for stations and fuels not seen before."""
-        for subentry in entry.get_subentries_of_type(SUBENTRY_TYPE_STATION):
+        for subentry in subentries_of_type(entry, SUBENTRY_TYPE_STATION):
             station_id: str = subentry.data[CONF_STATION_ID]
             if (station := coordinator.data.stations.get(station_id)) is None:
                 continue

@@ -61,7 +61,7 @@ from .const import (
     SUBENTRY_TYPE_STATION,
     SUBENTRY_TYPE_ZONE,
 )
-from .coordinator import zone_fuels
+from .coordinator import subentries_of_type, zone_fuels
 from .names import brand_name, clean_address, municipality_name, station_name
 
 _LOGGER = logging.getLogger(__name__)
@@ -207,9 +207,7 @@ class StationSubentryFlow(_LocationSubentryFlow):
         """Return if the station was already added."""
         return any(
             subentry.unique_id == station_id
-            for subentry in self._get_entry().get_subentries_of_type(
-                SUBENTRY_TYPE_STATION
-            )
+            for subentry in subentries_of_type(self._get_entry(), SUBENTRY_TYPE_STATION)
         )
 
     def _create(self, station: Station, data: dict[str, Any]) -> SubentryFlowResult:

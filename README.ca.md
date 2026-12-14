@@ -26,7 +26,7 @@ Està en català, castellà, gallec, basc i anglès.
 
 ## Instal·lació
 
-Cal Home Assistant 2026.11 o posterior.
+Cal Home Assistant 2025.9 o posterior. Des de la 2026.11 s'instal·la des del Marketplace; en versions anteriors, des de HACS.
 
 <!-- ha-marketplace:exclude-start -->
 [![Obre al Marketplace del teu Home Assistant](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=jjprz&repository=home-assistant-geoportal-gasolineras&category=integration)

@@ -1,7 +1,8 @@
 """Repairs for Spain fuel prices (Geoportal Gasolineras)."""
 
-from homeassistant.components.repairs import RepairsFlow, RepairsFlowResult
+from homeassistant.components.repairs import RepairsFlow
 from homeassistant.core import HomeAssistant
+from homeassistant.data_entry_flow import FlowResult
 import voluptuous as vol
 
 
@@ -15,13 +16,13 @@ class RemoveStationRepairFlow(RepairsFlow):
 
     async def async_step_init(
         self, user_input: dict[str, str] | None = None
-    ) -> RepairsFlowResult:
+    ) -> FlowResult:
         """Ask to delete the station."""
         return await self.async_step_confirm()
 
     async def async_step_confirm(
         self, user_input: dict[str, str] | None = None
-    ) -> RepairsFlowResult:
+    ) -> FlowResult:
         """Delete the station once confirmed."""
         entry = self.hass.config_entries.async_get_entry(self._entry_id)
         if entry is None or self._subentry_id not in entry.subentries:

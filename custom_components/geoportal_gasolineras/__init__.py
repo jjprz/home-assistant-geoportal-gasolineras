@@ -17,6 +17,7 @@ from .coordinator import (
     has_discount,
     is_followed,
     removed_issue_id,
+    subentries_of_type,
 )
 from .services import async_setup_services
 
@@ -77,7 +78,7 @@ def _async_remove_discount_sensors(
     """Delete the sensors of fuels not followed, and unused discounted prices."""
     stations = {
         subentry.subentry_id: subentry
-        for subentry in entry.get_subentries_of_type(SUBENTRY_TYPE_STATION)
+        for subentry in subentries_of_type(entry, SUBENTRY_TYPE_STATION)
     }
     without = {
         subentry_id
