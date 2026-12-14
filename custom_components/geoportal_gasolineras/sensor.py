@@ -3,7 +3,7 @@
 from statistics import mean
 from typing import Any, override
 
-from aioprecioscarburantes import FuelType, Station
+from aioprecioscarburantes import FuelType
 from homeassistant.components.sensor import (
     SensorEntity,
     SensorStateClass,
@@ -34,6 +34,7 @@ from .const import (
 from .coordinator import (
     GeoportalGasolinerasConfigEntry,
     GeoportalGasolinerasCoordinator,
+    ZoneData,
     discounted_price,
     has_discount,
 )
@@ -91,7 +92,7 @@ async def async_setup_entry(
                 if (station_id, fuel) not in added:
                     added.add((station_id, fuel))
                     entities.append(FuelPriceSensor(coordinator, subentry, fuel))
-                    if discounted:
+                    if discounted and fuel is not FuelType.ADBLUE:
                         entities.append(
                             DiscountedPriceSensor(coordinator, subentry, fuel)
                         )
@@ -178,7 +179,7 @@ class DiscountedPriceSensor(FuelPriceSensor):
 
 
 class ZoneSensor(CoordinatorEntity[GeoportalGasolinerasCoordinator], SensorEntity):
-    """Lowest price, average price or cheapest station of a fuel in a municipality."""
+    """Lowest price, average price or cheapest station of a fuel in a zone."""
 
     _attr_attribution = ATTRIBUTION
     _attr_has_entity_name = True
@@ -207,43 +208,47 @@ class ZoneSensor(CoordinatorEntity[GeoportalGasolinerasCoordinator], SensorEntit
             configuration_url=CONFIGURATION_URL,
         )
 
-    def _selling(self) -> list[Station]:
-        """Return the stations of the municipality selling the fuel."""
-        return [
-            station
-            for station in self.coordinator.data.zones.get(self._zone_id, [])
-            if self._fuel in station.prices
-        ]
+    @property
+    def _zone(self) -> ZoneData | None:
+        return self.coordinator.data.zones.get(self._zone_id)
 
     @property
     @override
     def available(self) -> bool:
         """Return if some station sells the fuel."""
-        return super().available and bool(self._selling())
+        zone = self._zone
+        if not super().available or zone is None or not zone.prices:
+            return False
+        return self._key != "cheapest_station" or zone.cheapest is not None
 
     @property
     @override
     def native_value(self) -> float | str:
         """Return the value; only called while available."""
-        selling = self._selling()
-        prices = [station.prices[self._fuel] for station in selling]
+        zone = self._zone
+        assert zone is not None
+        prices = zone.prices.values()
         if self._key == "lowest_price":
             return min(prices)
         if self._key == "average_price":
             return round(mean(prices), 3)
-        cheapest = min(selling, key=lambda station: station.prices[self._fuel])
+        assert zone.cheapest is not None
+        cheapest = zone.cheapest
         return f"{brand_name(cheapest.brand)} – {clean_address(cheapest.address)}"
 
     @property
     @override
     def extra_state_attributes(self) -> dict[str, Any] | None:
-        """Return the id and price of the cheapest station."""
-        if self._key != "cheapest_station":
+        """Return the id, price and distance of the cheapest station."""
+        zone = self._zone
+        if self._key != "cheapest_station" or zone is None or zone.cheapest is None:
             return None
-        selling = self._selling()
-        cheapest = min(selling, key=lambda station: station.prices[self._fuel])
-        return {
-            CONF_STATION_ID: cheapest.id,
-            "price": cheapest.prices[self._fuel],
-            "stations": len(selling),
+        station_id = zone.cheapest.id
+        attributes: dict[str, Any] = {
+            CONF_STATION_ID: station_id,
+            "price": zone.prices[station_id],
+            "stations": len(zone.prices),
         }
+        if station_id in zone.distances:
+            attributes["distance"] = zone.distances[station_id]
+        return attributes

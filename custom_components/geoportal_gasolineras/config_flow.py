@@ -17,11 +17,22 @@ from homeassistant.config_entries import (
     ConfigSubentryFlow,
     SubentryFlowResult,
 )
-from homeassistant.const import CONF_NAME, PERCENTAGE, UnitOfLength
+from homeassistant.const import (
+    CONF_ENTITY_ID,
+    CONF_LATITUDE,
+    CONF_LOCATION,
+    CONF_LONGITUDE,
+    CONF_NAME,
+    PERCENTAGE,
+    UnitOfLength,
+)
 from homeassistant.core import callback
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.selector import (
     BooleanSelector,
+    EntitySelector,
+    EntitySelectorConfig,
+    LocationSelector,
     NumberSelector,
     NumberSelectorConfig,
     NumberSelectorMode,
@@ -424,14 +435,93 @@ class StationSubentryFlow(_LocationSubentryFlow):
         )
 
 
+def _fuel_selector() -> SelectSelector:
+    return SelectSelector(
+        SelectSelectorConfig(
+            options=[fuel.name.lower() for fuel in FuelType],
+            translation_key="fuel",
+            mode=SelectSelectorMode.DROPDOWN,
+        )
+    )
+
+
 class ZoneSubentryFlow(_LocationSubentryFlow):
-    """Follow the lowest and average price of a fuel in a municipality."""
+    """Follow the lowest and average price of a fuel in a municipality or area."""
 
     async def async_step_user(
         self, user_input: dict[str, Any] | None = None
     ) -> SubentryFlowResult:
-        """Start with the province."""
-        return await self.async_step_province()
+        """Choose a municipality or a distance."""
+        return self.async_show_menu(step_id="user", menu_options=["province", "area"])
+
+    def _is_configured(self, unique_id: str) -> bool:
+        return any(
+            subentry.unique_id == unique_id
+            for subentry in self._get_entry().subentries.values()
+        )
+
+    async def async_step_area(
+        self, user_input: dict[str, Any] | None = None
+    ) -> SubentryFlowResult:
+        """Choose the fuel, the distance and a place or someone to follow."""
+        if user_input is not None:
+            fuel = FuelType[user_input[CONF_FUEL].upper()]
+            radius: float = user_input[CONF_RADIUS]
+            data: dict[str, Any] = {CONF_FUEL: fuel.name.lower(), CONF_RADIUS: radius}
+            if entity_id := user_input.get(CONF_ENTITY_ID):
+                data[CONF_ENTITY_ID] = entity_id
+                state = self.hass.states.get(entity_id)
+                place = state.name if state else entity_id
+                center = entity_id
+            else:
+                location = user_input[CONF_LOCATION]
+                data[CONF_LATITUDE] = round(location[CONF_LATITUDE], 5)
+                data[CONF_LONGITUDE] = round(location[CONF_LONGITUDE], 5)
+                at_home = (
+                    distance(
+                        self.hass.config.latitude,
+                        self.hass.config.longitude,
+                        data[CONF_LATITUDE],
+                        data[CONF_LONGITUDE],
+                    )
+                    or 0
+                ) < 100
+                place = self.hass.config.location_name if at_home else ""
+                center = f"{data[CONF_LATITUDE]:.3f},{data[CONF_LONGITUDE]:.3f}"
+            unique_id = f"area_{center}_{radius:g}_{fuel.name.lower()}"
+            if self._is_configured(unique_id):
+                return self.async_abort(reason="already_configured")
+            title = (user_input.get(CONF_NAME) or "").strip() or " – ".join(
+                part for part in (fuel.value, f"{radius:g} km", place) if part
+            )
+            return self.async_create_entry(title=title, data=data, unique_id=unique_id)
+        return self.async_show_form(
+            step_id="area",
+            data_schema=vol.Schema(
+                {
+                    vol.Required(CONF_FUEL): _fuel_selector(),
+                    vol.Required(CONF_RADIUS, default=DEFAULT_RADIUS): NumberSelector(
+                        NumberSelectorConfig(
+                            min=1,
+                            max=50,
+                            mode=NumberSelectorMode.BOX,
+                            unit_of_measurement=UnitOfLength.KILOMETERS,
+                        )
+                    ),
+                    vol.Required(
+                        CONF_LOCATION,
+                        default={
+                            CONF_LATITUDE: self.hass.config.latitude,
+                            CONF_LONGITUDE: self.hass.config.longitude,
+                        },
+                    ): LocationSelector(),
+                    vol.Optional(CONF_ENTITY_ID): EntitySelector(
+                        EntitySelectorConfig(domain=["person", "device_tracker"])
+                    ),
+                    vol.Optional(CONF_NAME): TextSelector(),
+                }
+            ),
+        )
 
     @override
     async def _async_after_municipality(self) -> SubentryFlowResult:
@@ -444,10 +534,7 @@ class ZoneSubentryFlow(_LocationSubentryFlow):
         if user_input is not None:
             fuel = FuelType[user_input[CONF_FUEL].upper()]
             unique_id = f"{self._municipality_id}_{fuel.name.lower()}"
-            if any(
-                subentry.unique_id == unique_id
-                for subentry in self._get_entry().subentries.values()
-            ):
+            if self._is_configured(unique_id):
                 return self.async_abort(reason="already_configured")
             return self.async_create_entry(
                 title=f"{fuel.value} – {municipality_name(self._municipality_name)}",
@@ -460,15 +547,5 @@ class ZoneSubentryFlow(_LocationSubentryFlow):
             )
         return self.async_show_form(
             step_id="fuel",
-            data_schema=vol.Schema(
-                {
-                    vol.Required(CONF_FUEL): SelectSelector(
-                        SelectSelectorConfig(
-                            options=[fuel.name.lower() for fuel in FuelType],
-                            translation_key="fuel",
-                            mode=SelectSelectorMode.DROPDOWN,
-                        )
-                    )
-                }
-            ),
+            data_schema=vol.Schema({vol.Required(CONF_FUEL): _fuel_selector()}),
         )

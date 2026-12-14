@@ -2,6 +2,7 @@
 
 import asyncio
 from dataclasses import dataclass, field
+from datetime import timedelta
 import logging
 from typing import override
 
@@ -14,10 +15,20 @@ from aioprecioscarburantes import (
     Station,
 )
 from homeassistant.config_entries import ConfigEntry, ConfigSubentry
-from homeassistant.core import HomeAssistant
+from homeassistant.const import (
+    ATTR_LATITUDE,
+    ATTR_LONGITUDE,
+    CONF_ENTITY_ID,
+    CONF_LATITUDE,
+    CONF_LONGITUDE,
+)
+from homeassistant.core import Event, EventStateChangedData, HomeAssistant, callback
 from homeassistant.helpers import issue_registry as ir
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
+from homeassistant.helpers.event import async_track_state_change_event
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
+from homeassistant.util import dt as dt_util
+from homeassistant.util.location import distance
 
 from .const import (
     CONF_DISCOUNT_CENTS,
@@ -25,6 +36,7 @@ from .const import (
     CONF_FUEL,
     CONF_MUNICIPALITY_ID,
     CONF_PROVINCE_ID,
+    CONF_RADIUS,
     CONF_STATION_ID,
     DOMAIN,
     SCAN_INTERVAL,
@@ -38,7 +50,23 @@ _LOGGER = logging.getLogger(__name__)
 # repair issue is raised, so a hiccup of the Geoportal is not taken for a closure
 MISSES_BEFORE_ISSUE = 3
 
+# A zone that follows someone is updated when they move a quarter of its radius,
+# at most this often
+FOLLOW_MIN_INTERVAL = timedelta(minutes=5)
+
 type GeoportalGasolinerasConfigEntry = ConfigEntry[GeoportalGasolinerasCoordinator]
+
+
+@dataclass
+class ZoneData:
+    """Prices of a zone's fuel at the public stations of the zone."""
+
+    # Price by station id
+    prices: dict[str, float]
+    # The cheapest station, if known
+    cheapest: Station | None = None
+    # Distance from the centre in km, by station id (zones by distance only)
+    distances: dict[str, float] = field(default_factory=dict)
 
 
 @dataclass
@@ -47,8 +75,24 @@ class GeoportalGasolinerasData:
 
     # Configured stations by id
     stations: dict[str, Station] = field(default_factory=dict)
-    # Stations of each zone selling its fuel, by zone subentry id
-    zones: dict[str, list[Station]] = field(default_factory=dict)
+    # Zones by subentry id
+    zones: dict[str, ZoneData] = field(default_factory=dict)
+
+
+def zone_center(
+    hass: HomeAssistant, zone: ConfigSubentry
+) -> tuple[float, float] | None:
+    """Return the centre of a zone by distance: a place, or where someone is."""
+    if entity_id := zone.data.get(CONF_ENTITY_ID):
+        state = hass.states.get(entity_id)
+        if state is None:
+            return None
+        latitude = state.attributes.get(ATTR_LATITUDE)
+        longitude = state.attributes.get(ATTR_LONGITUDE)
+        if latitude is None or longitude is None:
+            return None
+        return float(latitude), float(longitude)
+    return zone.data[CONF_LATITUDE], zone.data[CONF_LONGITUDE]
 
 
 def removed_issue_id(subentry: ConfigSubentry) -> str:
@@ -92,6 +136,10 @@ class GeoportalGasolinerasCoordinator(DataUpdateCoordinator[GeoportalGasolineras
         self._unavailable = False
         # Consecutive updates in which each station was missing, by subentry id
         self._misses: dict[str, int] = {}
+        # Stations found by distance, to name the cheapest without asking again
+        self._cache: dict[str, Station] = {}
+        # When a zone that follows someone was last updated because they moved
+        self._last_follow = dt_util.utcnow()
 
     @override
     async def _async_update_data(self) -> GeoportalGasolinerasData:
@@ -108,14 +156,7 @@ class GeoportalGasolinerasCoordinator(DataUpdateCoordinator[GeoportalGasolineras
                 self.client.get_station_by_id(subentry.data[CONF_STATION_ID])
                 for subentry in stations
             ),
-            *(
-                self.client.get_stations(
-                    zone.data[CONF_PROVINCE_ID],
-                    zone.data[CONF_MUNICIPALITY_ID],
-                    FuelType[zone.data[CONF_FUEL].upper()],
-                )
-                for zone in zones
-            ),
+            *(self._async_fetch_zone(zone) for zone in zones),
             return_exceptions=True,
         )
 
@@ -138,13 +179,8 @@ class GeoportalGasolinerasCoordinator(DataUpdateCoordinator[GeoportalGasolineras
                 failed += 1
             elif isinstance(result, BaseException):
                 raise result
-            else:
-                # Like the stations people can use: only public sales
-                data.zones[zone.subentry_id] = [
-                    station
-                    for station in result
-                    if station.sale_type is SaleType.PUBLIC
-                ]
+            elif result is not None:
+                data.zones[zone.subentry_id] = result
 
         if failed and failed == len(results):
             if not self._unavailable:
@@ -158,6 +194,89 @@ class GeoportalGasolinerasCoordinator(DataUpdateCoordinator[GeoportalGasolineras
             self._unavailable = False
             _LOGGER.info("The Geoportal can be reached again")
         return data
+
+    @callback
+    def async_follow_zone_entities(self) -> None:
+        """Update the zones that follow someone when they move far enough.
+
+        At most once every few minutes, so a trip does not flood the Geoportal.
+        """
+        zones = [
+            zone
+            for zone in self.config_entry.get_subentries_of_type(SUBENTRY_TYPE_ZONE)
+            if CONF_ENTITY_ID in zone.data
+        ]
+        if not zones:
+            return
+        last: dict[str, tuple[float, float] | None] = {
+            zone.subentry_id: zone_center(self.hass, zone) for zone in zones
+        }
+
+        @callback
+        def _moved(event: Event[EventStateChangedData]) -> None:
+            if dt_util.utcnow() - self._last_follow < FOLLOW_MIN_INTERVAL:
+                return
+            for zone in zones:
+                if zone.data[CONF_ENTITY_ID] != event.data["entity_id"]:
+                    continue
+                center = zone_center(self.hass, zone)
+                before = last[zone.subentry_id]
+                if center is None or (
+                    before is not None
+                    and (distance(*before, *center) or 0)
+                    < zone.data[CONF_RADIUS] * 1000 / 4
+                ):
+                    continue
+                last[zone.subentry_id] = center
+                self._last_follow = dt_util.utcnow()
+                self.config_entry.async_create_background_task(
+                    self.hass, self.async_refresh(), "geoportal_gasolineras_follow"
+                )
+                return
+
+        self.config_entry.async_on_unload(
+            async_track_state_change_event(
+                self.hass, {zone.data[CONF_ENTITY_ID] for zone in zones}, _moved
+            )
+        )
+
+    async def _async_fetch_zone(self, zone: ConfigSubentry) -> ZoneData | None:
+        """Fetch a zone; None if its centre is not known."""
+        fuel = FuelType[zone.data[CONF_FUEL].upper()]
+        if CONF_MUNICIPALITY_ID in zone.data:
+            stations = await self.client.get_stations(
+                zone.data[CONF_PROVINCE_ID], zone.data[CONF_MUNICIPALITY_ID], fuel
+            )
+            # Like the stations people can use: only public sales
+            selling = [
+                station
+                for station in stations
+                if station.sale_type is SaleType.PUBLIC and fuel in station.prices
+            ]
+            return ZoneData(
+                prices={station.id: station.prices[fuel] for station in selling},
+                cheapest=min(
+                    selling, key=lambda station: station.prices[fuel], default=None
+                ),
+            )
+        if (center := zone_center(self.hass, zone)) is None:
+            return None
+        nearby = await self.client.get_prices_nearby(
+            *center, zone.data[CONF_RADIUS], fuel
+        )
+        zone_data = ZoneData(
+            prices={price.station_id: price.price for price in nearby},
+            distances={price.station_id: price.distance for price in nearby},
+        )
+        if nearby:
+            # Its name and address, which the search by distance does not give
+            cheapest_id = min(nearby, key=lambda price: price.price).station_id
+            if (station := self._cache.get(cheapest_id)) is None:
+                station = self._cache[
+                    cheapest_id
+                ] = await self.client.get_station_by_id(cheapest_id)
+            zone_data.cheapest = station
+        return zone_data
 
     def _update_removed_issue(self, subentry: ConfigSubentry, *, missing: bool) -> None:
         """Offer to delete a station that has not been listed for a while."""

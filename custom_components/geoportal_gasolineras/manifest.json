@@ -16,8 +16,8 @@
     "aioprecioscarburantes"
   ],
   "requirements": [
-    "aioprecioscarburantes==0.8.0"
+    "aioprecioscarburantes==0.9.0"
   ],
   "single_config_entry": true,
-  "version": "1.3.0"
+  "version": "1.4.0"
 }

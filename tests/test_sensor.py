@@ -199,3 +199,53 @@ async def test_discount(
         CONF_DISCOUNT_CENTS
         not in mock_config_entry.subentries[subentry.subentry_id].data
     )
+
+
+async def test_no_discount_on_adblue(
+    hass: HomeAssistant,
+    mock_client: AsyncMock,
+    mock_config_entry: MockConfigEntry,
+    entity_registry: er.EntityRegistry,
+) -> None:
+    """Test AdBlue keeps its price: discounts are for fuels."""
+
+    async def station_by_id(station_id: str) -> Station:
+        station = load_station(station_id)
+        return replace(station, prices={**station.prices, FuelType.ADBLUE: 0.89})
+
+    mock_client.get_station_by_id.side_effect = station_by_id
+    subentry = next(
+        s for s in mock_config_entry.subentries.values() if s.unique_id == "7370"
+    )
+    mock_config_entry.add_to_hass(hass)
+    hass.config_entries.async_update_subentry(
+        mock_config_entry, subentry, data={**subentry.data, CONF_DISCOUNT_CENTS: 10}
+    )
+    # Created by version 1.3.0
+    old = entity_registry.async_get_or_create(
+        "sensor",
+        "geoportal_gasolineras",
+        "7370_adblue_discounted",
+        config_entry=mock_config_entry,
+        config_subentry_id=subentry.subentry_id,
+    )
+    await hass.config_entries.async_setup(mock_config_entry.entry_id)
+    await hass.async_block_till_done()
+    assert entity_registry.async_get(old.entity_id) is None
+    assert hass.states.get("sensor.repsol_la_roda_de_andalucia_adblue").state == "0.89"
+    assert hass.states.get(f"{REPSOL_DIESEL}_with_discount").state == "1.605"
+
+    response = await hass.services.async_call(
+        "geoportal_gasolineras", "get_prices", {}, blocking=True, return_response=True
+    )
+    repsol = response["stations"][0]  # type: ignore[index]
+    assert "adblue" in repsol["prices"]
+    assert "adblue" not in repsol["discounted_prices"]
+    response = await hass.services.async_call(
+        "geoportal_gasolineras",
+        "get_prices",
+        {"fuel": "adblue"},
+        blocking=True,
+        return_response=True,
+    )
+    assert "discounted_price" not in response["stations"][0]  # type: ignore[index]

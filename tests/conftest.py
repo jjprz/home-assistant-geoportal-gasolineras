@@ -3,7 +3,13 @@
 from collections.abc import Generator
 from unittest.mock import AsyncMock, patch
 
-from aioprecioscarburantes import FuelType, Municipality, Province, Station
+from aioprecioscarburantes import (
+    FuelType,
+    Municipality,
+    NearbyPrice,
+    Province,
+    Station,
+)
 from freezegun.api import FrozenDateTimeFactory
 from homeassistant.config_entries import ConfigSubentryData
 from homeassistant.core import HomeAssistant
@@ -108,6 +114,13 @@ def load_search(fuel: FuelType | None = None) -> list[Station]:
     ]
 
 
+# Diesel A within 5 km of the Repsol of La Roda de Andalucía
+NEARBY = [
+    NearbyPrice("7370", 1.705, 37.214444, -4.777056, 0),
+    NearbyPrice("6440", 1.885, 37.19775, -4.796694, 2.54),
+]
+
+
 @pytest.fixture
 def mock_client() -> Generator[AsyncMock]:
     """Mock the API client."""
@@ -146,6 +159,7 @@ def mock_client() -> Generator[AsyncMock]:
             return load_station(station_id)
 
         client.get_station_by_id.side_effect = get_station_by_id
+        client.get_prices_nearby.return_value = NEARBY
         yield client
 
 

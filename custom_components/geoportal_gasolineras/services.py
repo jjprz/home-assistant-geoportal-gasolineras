@@ -67,8 +67,9 @@ async def _async_get_prices(call: ServiceCall) -> ServiceResponse:
                 item["discounted_prices"] = {
                     key: discounted_price(subentry, price)
                     for key, price in item["prices"].items()
+                    if key != FuelType.ADBLUE.name.lower()
                 }
-            else:
+            elif fuel is not FuelType.ADBLUE:
                 item["discounted_price"] = discounted_price(subentry, item["price"])
         stations.append(item)
     if fuel is not None:

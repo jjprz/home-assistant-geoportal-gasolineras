@@ -32,4 +32,5 @@ async def test_diagnostics(
     assert data["stations"]["9683"]["sale_type"] == "R"
     # Zones only keep the stations selling to the public
     zone = next(iter(data["zones"].values()))
-    assert sorted(s["id"] for s in zone) == ["6440", "7370"]
+    assert sorted(zone["prices"]) == ["6440", "7370"]
+    assert zone["cheapest"]["id"] == "7370"

@@ -39,6 +39,7 @@ async def async_setup_entry(
     coordinator = GeoportalGasolinerasCoordinator(hass, entry)
     await coordinator.async_config_entry_first_refresh()
     entry.runtime_data = coordinator
+    coordinator.async_follow_zone_entities()
     entry.async_on_unload(entry.add_update_listener(_async_update_listener))
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     return True
@@ -79,7 +80,8 @@ def _async_remove_discount_sensors(
     }
     registry = er.async_get(hass)
     for entity in er.async_entries_for_config_entry(registry, entry.entry_id):
-        if (
+        # Discounts are for fuels, not for AdBlue
+        if entity.unique_id.endswith("_adblue_discounted") or (
             entity.unique_id.endswith("_discounted")
             and entity.config_subentry_id in without
         ):

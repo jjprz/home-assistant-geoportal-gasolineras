@@ -88,7 +88,7 @@
           }
         },
         "user": {
-          "description": "Elige una gasolinera de una lista, cerca de tu casa o por su código. Las gasolineras que solo venden a socios o flotas, como las cooperativas, solo se pueden añadir por código.",
+          "description": "Elige una gasolinera de una lista, cerca de tu casa o por su código.",
           "menu_options": {
             "nearby": "Cerca de casa",
             "province": "Elegir de una lista",
@@ -129,6 +129,30 @@
           },
           "data_description": {
             "province_id": "Provincia del municipio."
+          }
+        },
+        "user": {
+          "description": "Compara los precios de un combustible en un municipio, o a cierta distancia de un sitio o de alguien.",
+          "menu_options": {
+            "province": "En un municipio",
+            "area": "Por distancia"
+          }
+        },
+        "area": {
+          "description": "Se comparan las gasolineras que están a esa distancia del sitio. Para seguir a alguien o a un dispositivo, como tu móvil en un viaje, elígelo abajo; entonces el sitio no se usa.",
+          "data": {
+            "fuel": "Combustible",
+            "radius": "Distancia",
+            "location": "Sitio",
+            "entity_id": "Seguir a",
+            "name": "Nombre"
+          },
+          "data_description": {
+            "fuel": "Combustible cuyos precios quieres comparar.",
+            "radius": "Se comparan las gasolineras que están a esta distancia como mucho.",
+            "location": "Centro de la zona. Por defecto, tu casa.",
+            "entity_id": "Opcional. Una persona o un dispositivo; la zona se mueve con él. Se actualiza cuando se mueve una cuarta parte de la distancia, como mucho cada 5 minutos.",
+            "name": "Opcional. Por defecto, el combustible, la distancia y el sitio."
           }
         }
       }
@@ -224,6 +248,9 @@
           },
           "stations": {
             "name": "Gasolineras"
+          },
+          "distance": {
+            "name": "Distancia"
           }
         }
       },

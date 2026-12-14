@@ -36,11 +36,14 @@ Each station is a device named after its brand and municipality, such as "Repsol
 
 ### Discounts
 
-If you get a discount at a station, such as with a fuel card, set it in **Reconfigure**: in euro cents per litre, as a percentage, or both (the percentage is applied first). A **… with discount** sensor is then added for each fuel, with the price you pay. The normal sensors keep the price at the pump, and zones compare those. Remove the discount to delete these sensors. The `get_prices` action also returns the discounted prices, and sorts by them.
+If you get a discount at a station, such as with a fuel card, set it in **Reconfigure**: in euro cents per litre, as a percentage, or both (the percentage is applied first). A **… with discount** sensor is then added for each fuel (not for AdBlue), with the price you pay. The normal sensors keep the price at the pump, and zones compare those. Remove the discount to delete these sensors. The `get_prices` action also returns the discounted prices, and sorts by them.
 
 ## Add a zone
 
-A zone compares the price of one fuel at all the fuel stations of a municipality. Select **Add zone**, then the province, the municipality and the fuel.
+A zone compares the price of one fuel at the fuel stations selling to the public in an area. Select **Add zone** and choose:
+
+- **In a municipality**: the province, the municipality and the fuel.
+- **Within a distance**: the fuel, a distance and a place (your home by default). To follow someone or a device instead, such as your phone on a trip, choose it in **Follow**: the zone moves with them. It is updated every 30 minutes, and also when they move a quarter of the distance, at most every 5 minutes.
 
 ## Entities
 
@@ -49,7 +52,7 @@ Each fuel station has:
 - **Price sensors**: one for each fuel it sells, in €/L (€/kg for natural gas, biogas, hydrogen and ammonia). New fuels are added automatically.
 - **Open**: on while the station is open, from its published opening hours. It changes at the opening and closing time. Unknown if the opening hours cannot be understood.
 
-Each zone has **Lowest price**, **Average price** and **Cheapest station** (with the station code, the price and the number of stations compared as attributes).
+Each zone has **Lowest price**, **Average price** and **Cheapest station** (with the station code, the price, the number of stations compared and, in zones by distance, the distance in km as attributes).
 
 ## Action `geoportal_gasolineras.get_prices`
 

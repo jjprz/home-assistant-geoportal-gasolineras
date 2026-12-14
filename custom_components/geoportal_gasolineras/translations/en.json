@@ -88,7 +88,7 @@
                     }
                 },
                 "user": {
-                    "description": "Choose a fuel station from a list, near your home or by its code. Stations that only sell to members or fleets, such as cooperatives, can only be added by code.",
+                    "description": "Choose a station from a list, near your home or by its code.",
                     "menu_options": {
                         "nearby": "Near home",
                         "province": "Choose from a list",
@@ -130,6 +130,30 @@
                     "data_description": {
                         "province_id": "Province of the municipality."
                     }
+                },
+                "user": {
+                    "description": "Compare the prices of a fuel in a municipality, or within a distance of a place or of someone.",
+                    "menu_options": {
+                        "province": "In a municipality",
+                        "area": "Within a distance"
+                    }
+                },
+                "area": {
+                    "description": "The stations within the distance of the place are compared. To follow someone or a device, such as your phone on a trip, choose it below; the place is then ignored.",
+                    "data": {
+                        "fuel": "Fuel",
+                        "radius": "Distance",
+                        "location": "Place",
+                        "entity_id": "Follow",
+                        "name": "Name"
+                    },
+                    "data_description": {
+                        "fuel": "Fuel whose prices are compared.",
+                        "radius": "Stations within this distance are compared.",
+                        "location": "Centre of the zone. Your home by default.",
+                        "entity_id": "Optional. A person or device tracker; the zone moves with it. It is updated when they move a quarter of the distance, at most every 5 minutes.",
+                        "name": "Optional. By default, the fuel, the distance and the place."
+                    }
                 }
             }
         }
@@ -167,6 +191,9 @@
                     },
                     "stations": {
                         "name": "Stations"
+                    },
+                    "distance": {
+                        "name": "Distance"
                     }
                 }
             },

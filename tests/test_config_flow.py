@@ -302,7 +302,10 @@ async def test_add_zone(
         result = await hass.config_entries.subentries.async_init(
             (empty_entry.entry_id, SUBENTRY_TYPE_ZONE), context={"source": SOURCE_USER}
         )
-        assert result["step_id"] == "province"
+        assert result["type"] is FlowResultType.MENU
+        result = await hass.config_entries.subentries.async_configure(
+            result["flow_id"], {"next_step_id": "province"}
+        )
         result = await _configure(result, hass, {CONF_PROVINCE_ID: "41"})
         result = await _configure(result, hass, {CONF_MUNICIPALITY_ID: "6139"})
         assert result["step_id"] == "fuel"
