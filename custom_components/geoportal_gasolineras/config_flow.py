@@ -17,7 +17,7 @@ from homeassistant.config_entries import (
     ConfigSubentryFlow,
     SubentryFlowResult,
 )
-from homeassistant.const import CONF_NAME, UnitOfLength
+from homeassistant.const import CONF_NAME, PERCENTAGE, UnitOfLength
 from homeassistant.core import callback
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.selector import (
@@ -35,6 +35,8 @@ from homeassistant.util.location import distance
 import voluptuous as vol
 
 from .const import (
+    CONF_DISCOUNT_CENTS,
+    CONF_DISCOUNT_PERCENT,
     CONF_FUEL,
     CONF_MUNICIPALITY_ID,
     CONF_PROVINCE_ID,
@@ -361,14 +363,24 @@ class StationSubentryFlow(_LocationSubentryFlow):
     async def async_step_reconfigure(
         self, user_input: dict[str, Any] | None = None
     ) -> SubentryFlowResult:
-        """Rename the station and choose whether it is shown on the map."""
+        """Rename the station, show it on the map and set its discount."""
         subentry = self._get_reconfigure_subentry()
         if user_input is not None:
+            data = {
+                key: value
+                for key, value in subentry.data.items()
+                if key not in (CONF_DISCOUNT_CENTS, CONF_DISCOUNT_PERCENT)
+            }
+            data[CONF_SHOW_ON_MAP] = user_input[CONF_SHOW_ON_MAP]
+            # An empty or zero discount is not stored
+            for key in (CONF_DISCOUNT_CENTS, CONF_DISCOUNT_PERCENT):
+                if user_input.get(key):
+                    data[key] = user_input[key]
             return self.async_update_and_abort(
                 self._get_entry(),
                 subentry,
                 title=user_input[CONF_NAME].strip() or subentry.title,
-                data={**subentry.data, CONF_SHOW_ON_MAP: user_input[CONF_SHOW_ON_MAP]},
+                data=data,
             )
         return self.async_show_form(
             step_id="reconfigure",
@@ -379,6 +391,34 @@ class StationSubentryFlow(_LocationSubentryFlow):
                         CONF_SHOW_ON_MAP,
                         default=subentry.data.get(CONF_SHOW_ON_MAP, False),
                     ): BooleanSelector(),
+                    vol.Optional(
+                        CONF_DISCOUNT_CENTS,
+                        description={
+                            "suggested_value": subentry.data.get(CONF_DISCOUNT_CENTS)
+                        },
+                    ): NumberSelector(
+                        NumberSelectorConfig(
+                            min=0,
+                            max=100,
+                            step=0.1,
+                            mode=NumberSelectorMode.BOX,
+                            unit_of_measurement="c€",
+                        )
+                    ),
+                    vol.Optional(
+                        CONF_DISCOUNT_PERCENT,
+                        description={
+                            "suggested_value": subentry.data.get(CONF_DISCOUNT_PERCENT)
+                        },
+                    ): NumberSelector(
+                        NumberSelectorConfig(
+                            min=0,
+                            max=100,
+                            step=0.1,
+                            mode=NumberSelectorMode.BOX,
+                            unit_of_measurement=PERCENTAGE,
+                        )
+                    ),
                 }
             ),
         )

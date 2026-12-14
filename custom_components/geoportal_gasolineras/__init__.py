@@ -9,10 +9,11 @@ from homeassistant.helpers import (
 )
 from homeassistant.helpers.typing import ConfigType
 
-from .const import DOMAIN
+from .const import DOMAIN, SUBENTRY_TYPE_STATION
 from .coordinator import (
     GeoportalGasolinerasConfigEntry,
     GeoportalGasolinerasCoordinator,
+    has_discount,
     removed_issue_id,
 )
 from .services import async_setup_services
@@ -34,6 +35,7 @@ async def async_setup_entry(
     """Set up the fuel stations and zones of the config entry."""
     _async_remove_stale_issues(hass, entry)
     _async_remove_updated_at_sensors(hass, entry)
+    _async_remove_discount_sensors(hass, entry)
     coordinator = GeoportalGasolinerasCoordinator(hass, entry)
     await coordinator.async_config_entry_first_refresh()
     entry.runtime_data = coordinator
@@ -63,6 +65,24 @@ def _async_remove_updated_at_sensors(
     registry = er.async_get(hass)
     for entity in er.async_entries_for_config_entry(registry, entry.entry_id):
         if entity.domain == "sensor" and entity.unique_id.endswith("_updated_at"):
+            registry.async_remove(entity.entity_id)
+
+
+def _async_remove_discount_sensors(
+    hass: HomeAssistant, entry: GeoportalGasolinerasConfigEntry
+) -> None:
+    """Delete the discounted price sensors of stations without a discount."""
+    without = {
+        subentry.subentry_id
+        for subentry in entry.get_subentries_of_type(SUBENTRY_TYPE_STATION)
+        if not has_discount(subentry)
+    }
+    registry = er.async_get(hass)
+    for entity in er.async_entries_for_config_entry(registry, entry.entry_id):
+        if (
+            entity.unique_id.endswith("_discounted")
+            and entity.config_subentry_id in without
+        ):
             registry.async_remove(entity.entity_id)
 
 

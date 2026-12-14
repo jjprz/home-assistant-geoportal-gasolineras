@@ -34,6 +34,8 @@ from .const import (
 from .coordinator import (
     GeoportalGasolinerasConfigEntry,
     GeoportalGasolinerasCoordinator,
+    discounted_price,
+    has_discount,
 )
 from .entity import StationEntity
 from .names import brand_name, clean_address
@@ -84,10 +86,15 @@ async def async_setup_entry(
             if (station := coordinator.data.stations.get(station_id)) is None:
                 continue
             entities: list[SensorEntity] = []
+            discounted = has_discount(subentry)
             for fuel in station.prices:
                 if (station_id, fuel) not in added:
                     added.add((station_id, fuel))
                     entities.append(FuelPriceSensor(coordinator, subentry, fuel))
+                    if discounted:
+                        entities.append(
+                            DiscountedPriceSensor(coordinator, subentry, fuel)
+                        )
             if entities:
                 async_add_entities(entities, config_subentry_id=subentry.subentry_id)
 
@@ -139,6 +146,35 @@ class FuelPriceSensor(StationEntity, SensorEntity):
         if not self._show_on_map or station is None or station.latitude is None:
             return None
         return {ATTR_LATITUDE: station.latitude, ATTR_LONGITUDE: station.longitude}
+
+
+class DiscountedPriceSensor(FuelPriceSensor):
+    """Price of one fuel at a station, minus the discount set for it."""
+
+    def __init__(
+        self,
+        coordinator: GeoportalGasolinerasCoordinator,
+        subentry: ConfigSubentry,
+        fuel: FuelType,
+    ) -> None:
+        """Initialize the sensor."""
+        super().__init__(coordinator, subentry, fuel)
+        self._subentry = subentry
+        key = f"{fuel.name.lower()}_discounted"
+        self._attr_unique_id = f"{self._station_id}_{key}"
+        self._attr_translation_key = key
+
+    @property
+    @override
+    def native_value(self) -> float:
+        """Return the discounted price; only called while available."""
+        return discounted_price(self._subentry, super().native_value)
+
+    @property
+    @override
+    def extra_state_attributes(self) -> dict[str, Any] | None:
+        """Return no location: the map shows the real price."""
+        return None
 
 
 class ZoneSensor(CoordinatorEntity[GeoportalGasolinerasCoordinator], SensorEntity):

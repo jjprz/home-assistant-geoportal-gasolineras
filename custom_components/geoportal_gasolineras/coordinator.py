@@ -20,6 +20,8 @@ from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
 from .const import (
+    CONF_DISCOUNT_CENTS,
+    CONF_DISCOUNT_PERCENT,
     CONF_FUEL,
     CONF_MUNICIPALITY_ID,
     CONF_PROVINCE_ID,
@@ -52,6 +54,21 @@ class GeoportalGasolinerasData:
 def removed_issue_id(subentry: ConfigSubentry) -> str:
     """Return the id of the repair issue of a station that disappeared."""
     return f"station_removed_{subentry.subentry_id}"
+
+
+def has_discount(subentry: ConfigSubentry) -> bool:
+    """Return if a discount is set for the station."""
+    return bool(
+        subentry.data.get(CONF_DISCOUNT_CENTS)
+        or subentry.data.get(CONF_DISCOUNT_PERCENT)
+    )
+
+
+def discounted_price(subentry: ConfigSubentry, price: float) -> float:
+    """Apply the percentage and then the cents of the station's discount."""
+    percent: float = subentry.data.get(CONF_DISCOUNT_PERCENT, 0)
+    cents: float = subentry.data.get(CONF_DISCOUNT_CENTS, 0)
+    return round(price * (1 - percent / 100) - cents / 100, 3)
 
 
 class GeoportalGasolinerasCoordinator(DataUpdateCoordinator[GeoportalGasolinerasData]):

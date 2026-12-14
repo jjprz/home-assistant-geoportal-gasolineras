@@ -13,6 +13,9 @@ CONF_STATION_ID = "station_id"
 CONF_FUEL = "fuel"
 CONF_RADIUS = "radius"
 CONF_SHOW_ON_MAP = "show_on_map"
+# Discount per litre (or kg) in euro cents, and as a percentage of the price
+CONF_DISCOUNT_CENTS = "discount_cents"
+CONF_DISCOUNT_PERCENT = "discount_percent"
 
 # How often the prices are read
 SCAN_INTERVAL = timedelta(minutes=30)

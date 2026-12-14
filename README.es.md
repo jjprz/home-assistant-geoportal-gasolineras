@@ -32,6 +32,10 @@ En la página de la integración, pulsa **Añadir gasolinera** y elige cómo bus
 
 Cada gasolinera es un dispositivo con su marca y su municipio, por ejemplo «Repsol La Roda de Andalucía». Para cambiarle el nombre o mostrarla en el mapa, usa **Reconfigurar** en su menú.
 
+### Descuentos
+
+Si tienes descuento en una gasolinera, por ejemplo con una tarjeta de fidelización, ponlo en **Reconfigurar**: en céntimos por litro, en porcentaje o los dos (primero se aplica el porcentaje). Se añade entonces un sensor **… con descuento** por cada combustible, con el precio que pagas. Los sensores normales siguen mostrando el precio del surtidor, y las zonas comparan esos. Si quitas el descuento, se borran estos sensores. La acción `get_prices` también devuelve los precios con descuento y ordena por ellos.
+
 ## Añadir una zona
 
 Una zona compara el precio de un combustible en todas las gasolineras de un municipio. Pulsa **Añadir zona** y elige provincia, municipio y combustible.

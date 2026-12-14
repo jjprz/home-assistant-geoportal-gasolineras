@@ -60,11 +60,15 @@
         "reconfigure": {
           "data": {
             "name": "Nombre",
-            "show_on_map": "Mostrar en el mapa"
+            "show_on_map": "Mostrar en el mapa",
+            "discount_cents": "Descuento (céntimos)",
+            "discount_percent": "Descuento (porcentaje)"
           },
           "data_description": {
             "name": "Nombre del dispositivo de la gasolinera.",
-            "show_on_map": "Añade la ubicación a los sensores de precio para que salgan en la tarjeta de mapa."
+            "show_on_map": "Añade la ubicación a los sensores de precio para que salgan en la tarjeta de mapa.",
+            "discount_cents": "Descuento por litro (o kilo) en céntimos, como el de una tarjeta de fidelización. Se añade un sensor con el precio descontado por cada combustible.",
+            "discount_percent": "Descuento en porcentaje del precio. Si pones los dos, primero se aplica el porcentaje."
           }
         },
         "station": {
@@ -225,6 +229,75 @@
       },
       "lowest_price": {
         "name": "Precio mínimo"
+      },
+      "adblue_discounted": {
+        "name": "AdBlue con descuento"
+      },
+      "ammonia_discounted": {
+        "name": "Amoniaco con descuento"
+      },
+      "biodiesel_discounted": {
+        "name": "Biodiésel con descuento"
+      },
+      "bioethanol_discounted": {
+        "name": "Bioetanol con descuento"
+      },
+      "compressed_biogas_discounted": {
+        "name": "Biogás comprimido con descuento"
+      },
+      "liquefied_biogas_discounted": {
+        "name": "Biogás licuado con descuento"
+      },
+      "renewable_diesel_discounted": {
+        "name": "Diésel renovable con descuento"
+      },
+      "compressed_natural_gas_discounted": {
+        "name": "Gas natural comprimido con descuento"
+      },
+      "liquefied_natural_gas_discounted": {
+        "name": "Gas natural licuado con descuento"
+      },
+      "lpg_discounted": {
+        "name": "GLP con descuento"
+      },
+      "diesel_a_discounted": {
+        "name": "Gasóleo A con descuento"
+      },
+      "diesel_b_discounted": {
+        "name": "Gasóleo B con descuento"
+      },
+      "diesel_premium_discounted": {
+        "name": "Gasóleo Premium con descuento"
+      },
+      "gasoline_95_e10_discounted": {
+        "name": "Gasolina 95 E10 con descuento"
+      },
+      "gasoline_95_e25_discounted": {
+        "name": "Gasolina 95 E25 con descuento"
+      },
+      "gasoline_95_e5_discounted": {
+        "name": "Gasolina 95 E5 con descuento"
+      },
+      "gasoline_95_e5_premium_discounted": {
+        "name": "Gasolina 95 E5 Premium con descuento"
+      },
+      "gasoline_95_e85_discounted": {
+        "name": "Gasolina 95 E85 con descuento"
+      },
+      "gasoline_98_e10_discounted": {
+        "name": "Gasolina 98 E10 con descuento"
+      },
+      "gasoline_98_e5_discounted": {
+        "name": "Gasolina 98 E5 con descuento"
+      },
+      "renewable_gasoline_discounted": {
+        "name": "Gasolina renovable con descuento"
+      },
+      "hydrogen_discounted": {
+        "name": "Hidrógeno con descuento"
+      },
+      "methanol_discounted": {
+        "name": "Metanol con descuento"
       }
     }
   },

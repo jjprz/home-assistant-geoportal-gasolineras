@@ -34,6 +34,10 @@ On the **Spain fuel prices** integration page, select **Add fuel station** and c
 
 Each station is a device named after its brand and municipality, such as "Repsol La Roda de Andalucía". To rename it or show it on the map, select **Reconfigure** in its menu.
 
+### Discounts
+
+If you get a discount at a station, such as with a fuel card, set it in **Reconfigure**: in euro cents per litre, as a percentage, or both (the percentage is applied first). A **… with discount** sensor is then added for each fuel, with the price you pay. The normal sensors keep the price at the pump, and zones compare those. Remove the discount to delete these sensors. The `get_prices` action also returns the discounted prices, and sorts by them.
+
 ## Add a zone
 
 A zone compares the price of one fuel at all the fuel stations of a municipality. Select **Add zone**, then the province, the municipality and the fuel.

@@ -76,3 +76,34 @@ async def test_get_prices_skips_stations_without_fuel(
     )
     assert response is not None
     assert [s["station_id"] for s in response["stations"]] == ["9683"]  # type: ignore[union-attr,index]
+
+
+async def test_get_prices_with_discount(
+    hass: HomeAssistant, mock_client: AsyncMock, mock_config_entry: MockConfigEntry
+) -> None:
+    """Test discounted prices are returned and used to sort."""
+    subentry = next(
+        s for s in mock_config_entry.subentries.values() if s.unique_id == "9683"
+    )
+    mock_config_entry.add_to_hass(hass)
+    hass.config_entries.async_update_subentry(
+        mock_config_entry, subentry, data={**subentry.data, "discount_cents": 20}
+    )
+    await hass.config_entries.async_setup(mock_config_entry.entry_id)
+    await hass.async_block_till_done()
+
+    response = await hass.services.async_call(
+        DOMAIN, "get_prices", {}, blocking=True, return_response=True
+    )
+    cooperative = response["stations"][1]  # type: ignore[index]
+    assert cooperative["discounted_prices"] == {"diesel_a": 1.602, "diesel_b": 1.277}
+    assert "discounted_prices" not in response["stations"][0]  # type: ignore[index]
+
+    # 1.802 - 0.20 = 1.602 beats the Repsol's 1.705
+    response = await hass.services.async_call(
+        DOMAIN, "get_prices", {"fuel": "diesel_a"}, blocking=True, return_response=True
+    )
+    assert [
+        (s["station_id"], s["price"], s.get("discounted_price"))
+        for s in response["stations"]  # type: ignore[union-attr]
+    ] == [("9683", 1.802, 1.602), ("7370", 1.705, None)]

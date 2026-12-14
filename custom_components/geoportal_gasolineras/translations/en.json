@@ -60,11 +60,15 @@
                 "reconfigure": {
                     "data": {
                         "name": "Name",
-                        "show_on_map": "Show on map"
+                        "show_on_map": "Show on map",
+                        "discount_cents": "Discount (cents)",
+                        "discount_percent": "Discount (percentage)"
                     },
                     "data_description": {
                         "name": "Name of the fuel station device.",
-                        "show_on_map": "Add the location to the price sensors, so they are shown on the map card."
+                        "show_on_map": "Add the location to the price sensors, so they are shown on the map card.",
+                        "discount_cents": "Discount per litre (or kilogram) in euro cents, such as that of a fuel card. A sensor with the discounted price is added for each fuel.",
+                        "discount_percent": "Discount as a percentage of the price. If both are set, the percentage is applied first."
                     }
                 },
                 "station": {
@@ -225,6 +229,75 @@
             },
             "renewable_gasoline": {
                 "name": "Renewable gasoline"
+            },
+            "adblue_discounted": {
+                "name": "AdBlue with discount"
+            },
+            "ammonia_discounted": {
+                "name": "Ammonia with discount"
+            },
+            "biodiesel_discounted": {
+                "name": "Biodiesel with discount"
+            },
+            "bioethanol_discounted": {
+                "name": "Bioethanol with discount"
+            },
+            "compressed_biogas_discounted": {
+                "name": "Compressed biogas with discount"
+            },
+            "liquefied_biogas_discounted": {
+                "name": "Liquefied biogas with discount"
+            },
+            "renewable_diesel_discounted": {
+                "name": "Renewable diesel with discount"
+            },
+            "compressed_natural_gas_discounted": {
+                "name": "Compressed natural gas with discount"
+            },
+            "liquefied_natural_gas_discounted": {
+                "name": "Liquefied natural gas with discount"
+            },
+            "lpg_discounted": {
+                "name": "LPG with discount"
+            },
+            "diesel_a_discounted": {
+                "name": "Diesel A with discount"
+            },
+            "diesel_b_discounted": {
+                "name": "Diesel B with discount"
+            },
+            "diesel_premium_discounted": {
+                "name": "Premium diesel with discount"
+            },
+            "gasoline_95_e10_discounted": {
+                "name": "Gasoline 95 E10 with discount"
+            },
+            "gasoline_95_e25_discounted": {
+                "name": "Gasoline 95 E25 with discount"
+            },
+            "gasoline_95_e5_discounted": {
+                "name": "Gasoline 95 E5 with discount"
+            },
+            "gasoline_95_e5_premium_discounted": {
+                "name": "Premium gasoline 95 E5 with discount"
+            },
+            "gasoline_95_e85_discounted": {
+                "name": "Gasoline 95 E85 with discount"
+            },
+            "gasoline_98_e10_discounted": {
+                "name": "Gasoline 98 E10 with discount"
+            },
+            "gasoline_98_e5_discounted": {
+                "name": "Gasoline 98 E5 with discount"
+            },
+            "renewable_gasoline_discounted": {
+                "name": "Renewable gasoline with discount"
+            },
+            "hydrogen_discounted": {
+                "name": "Hydrogen with discount"
+            },
+            "methanol_discounted": {
+                "name": "Methanol with discount"
             }
         }
     },

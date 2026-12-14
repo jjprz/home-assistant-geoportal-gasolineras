@@ -15,7 +15,11 @@ from homeassistant.util import dt as dt_util
 import voluptuous as vol
 
 from .const import CONF_FUEL, CONF_STATION_ID, DOMAIN, SUBENTRY_TYPE_STATION
-from .coordinator import GeoportalGasolinerasConfigEntry
+from .coordinator import (
+    GeoportalGasolinerasConfigEntry,
+    discounted_price,
+    has_discount,
+)
 from .names import clean_address, municipality_name
 
 SERVICE_GET_PRICES = "get_prices"
@@ -58,9 +62,18 @@ async def _async_get_prices(call: ServiceCall) -> ServiceResponse:
             }
         else:
             item["price"] = station.prices[fuel]
+        if has_discount(subentry):
+            if fuel is None:
+                item["discounted_prices"] = {
+                    key: discounted_price(subentry, price)
+                    for key, price in item["prices"].items()
+                }
+            else:
+                item["discounted_price"] = discounted_price(subentry, item["price"])
         stations.append(item)
     if fuel is not None:
-        stations.sort(key=lambda item: item["price"])
+        # Cheapest first, by what is actually paid
+        stations.sort(key=lambda item: item.get("discounted_price", item["price"]))
     return cast(ServiceResponse, {"stations": stations})
 
 

@@ -5,12 +5,18 @@ from unittest.mock import AsyncMock, patch
 
 from aioprecioscarburantes import FuelType, PreciosCarburantesConnectionError, Station
 from freezegun.api import FrozenDateTimeFactory
-from homeassistant.const import STATE_UNAVAILABLE, Platform
+from homeassistant.const import CONF_NAME, STATE_UNAVAILABLE, Platform
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
 import pytest
 from pytest_homeassistant_custom_component.common import (
     MockConfigEntry,
+)
+
+from custom_components.geoportal_gasolineras.const import (
+    CONF_DISCOUNT_CENTS,
+    CONF_DISCOUNT_PERCENT,
+    CONF_SHOW_ON_MAP,
 )
 
 from .conftest import load_station
@@ -135,3 +141,61 @@ async def test_updates(
     mock_client.get_stations.side_effect = PreciosCarburantesConnectionError
     await _tick(hass, mock_config_entry)
     assert hass.states.get(REPSOL_E5).state == STATE_UNAVAILABLE
+
+
+async def test_discount(
+    hass: HomeAssistant,
+    mock_client: AsyncMock,
+    mock_config_entry: MockConfigEntry,
+    entity_registry: er.EntityRegistry,
+) -> None:
+    """Test the discounted prices appear with a discount and go without it."""
+    mock_config_entry.add_to_hass(hass)
+    await hass.config_entries.async_setup(mock_config_entry.entry_id)
+    await hass.async_block_till_done()
+    subentry = next(
+        s for s in mock_config_entry.subentries.values() if s.unique_id == "7370"
+    )
+    discounted = f"{REPSOL_DIESEL}_with_discount"
+    assert hass.states.get(discounted) is None
+
+    # 2 % and then 10 cents: 1.705 * 0.98 - 0.10 = 1.5709
+    result = await mock_config_entry.start_subentry_reconfigure_flow(
+        hass, subentry.subentry_id
+    )
+    result = await hass.config_entries.subentries.async_configure(
+        result["flow_id"],
+        {
+            CONF_NAME: subentry.title,
+            CONF_SHOW_ON_MAP: True,
+            CONF_DISCOUNT_CENTS: 10,
+            CONF_DISCOUNT_PERCENT: 2,
+        },
+    )
+    await hass.async_block_till_done()
+    state = hass.states.get(discounted)
+    assert state.state == "1.571"
+    assert state.attributes["unit_of_measurement"] == "€/L"
+    assert "latitude" not in state.attributes
+    assert hass.states.get(REPSOL_DIESEL).state == "1.705"
+    assert (
+        hass.states.get(
+            "sensor.cooperativa_la_roda_de_andalucia_diesel_a_with_discount"
+        )
+        is None
+    )
+
+    # Without a discount the sensors are deleted
+    result = await mock_config_entry.start_subentry_reconfigure_flow(
+        hass, subentry.subentry_id
+    )
+    result = await hass.config_entries.subentries.async_configure(
+        result["flow_id"],
+        {CONF_NAME: subentry.title, CONF_SHOW_ON_MAP: True, CONF_DISCOUNT_CENTS: 0},
+    )
+    await hass.async_block_till_done()
+    assert entity_registry.async_get(discounted) is None
+    assert (
+        CONF_DISCOUNT_CENTS
+        not in mock_config_entry.subentries[subentry.subentry_id].data
+    )

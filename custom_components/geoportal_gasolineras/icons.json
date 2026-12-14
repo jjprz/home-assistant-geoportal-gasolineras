@@ -87,6 +87,75 @@
       },
       "renewable_gasoline": {
         "default": "mdi:leaf"
+      },
+      "adblue_discounted": {
+        "default": "mdi:water"
+      },
+      "ammonia_discounted": {
+        "default": "mdi:gas-station"
+      },
+      "biodiesel_discounted": {
+        "default": "mdi:leaf"
+      },
+      "bioethanol_discounted": {
+        "default": "mdi:leaf"
+      },
+      "compressed_biogas_discounted": {
+        "default": "mdi:gas-cylinder"
+      },
+      "liquefied_biogas_discounted": {
+        "default": "mdi:gas-cylinder"
+      },
+      "renewable_diesel_discounted": {
+        "default": "mdi:leaf"
+      },
+      "compressed_natural_gas_discounted": {
+        "default": "mdi:gas-cylinder"
+      },
+      "liquefied_natural_gas_discounted": {
+        "default": "mdi:gas-cylinder"
+      },
+      "lpg_discounted": {
+        "default": "mdi:gas-cylinder"
+      },
+      "diesel_a_discounted": {
+        "default": "mdi:gas-station"
+      },
+      "diesel_b_discounted": {
+        "default": "mdi:tractor"
+      },
+      "diesel_premium_discounted": {
+        "default": "mdi:gas-station"
+      },
+      "gasoline_95_e10_discounted": {
+        "default": "mdi:gas-station"
+      },
+      "gasoline_95_e25_discounted": {
+        "default": "mdi:gas-station"
+      },
+      "gasoline_95_e5_discounted": {
+        "default": "mdi:gas-station"
+      },
+      "gasoline_95_e5_premium_discounted": {
+        "default": "mdi:gas-station"
+      },
+      "gasoline_95_e85_discounted": {
+        "default": "mdi:gas-station"
+      },
+      "gasoline_98_e10_discounted": {
+        "default": "mdi:gas-station"
+      },
+      "gasoline_98_e5_discounted": {
+        "default": "mdi:gas-station"
+      },
+      "renewable_gasoline_discounted": {
+        "default": "mdi:leaf"
+      },
+      "hydrogen_discounted": {
+        "default": "mdi:molecule"
+      },
+      "methanol_discounted": {
+        "default": "mdi:flask"
       }
     }
   },
