@@ -1,70 +1,83 @@
-# Spain fuel prices (Geoportal Gasolineras)
+# Precios de carburantes de España
 
-[Leer en español](README.es.md)
+**Castellano** · [English](README.en.md) · [Català](README.ca.md) · [Galego](README.gl.md) · [Euskara](README.eu.md)
 
-Home Assistant integration for the prices of fuel stations in Spain. It reads the prices from the [Geoportal Gasolineras](https://geoportalgasolineras.es) website, where every fuel station in Spain must publish them. No account or API key is needed.
+[![Versión](https://img.shields.io/github/v/release/jjprz/home-assistant-geoportal-gasolineras?label=versi%C3%B3n)](https://github.com/jjprz/home-assistant-geoportal-gasolineras/releases)
+[![Marketplace](https://img.shields.io/badge/Home%20Assistant-Marketplace-41BDF5)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=jjprz&repository=home-assistant-geoportal-gasolineras&category=integration)
+[![Licencia](https://img.shields.io/github/license/jjprz/home-assistant-geoportal-gasolineras?label=licencia)](LICENSE)
 
-![Two fuel stations, one with a discount, and a zone within 15 km of home](https://raw.githubusercontent.com/jjprz/home-assistant-geoportal-gasolineras/main/images/screenshot-en.png)
+Integración de Home Assistant con los precios de **todas las gasolineras de España**, sacados del [Geoportal Gasolineras](https://geoportalgasolineras.es), la web donde cada gasolinera está obligada a publicarlos. Sin cuentas ni claves.
 
-Use it to:
+![Gasolineras de Madrid, una con descuento, y una zona de 5 km](https://raw.githubusercontent.com/jjprz/home-assistant-geoportal-gasolineras/main/images/cards-es.png)
 
-- Know the price of your usual fuel stations and whether they are open.
-- Find the cheapest fuel station in your town.
-- Get notified when the price of your fuel drops.
+## Qué puedes hacer
 
-## Installation
+| | |
+|---|---|
+| **Tus gasolineras** | El precio de cada combustible y si está abierta ahora, según su horario. |
+| **Zonas** | El precio mínimo, el medio y la gasolinera más barata de un municipio o a cierta distancia de un sitio. |
+| **De viaje** | Una zona que sigue a tu móvil y te dice dónde repostar más barato allí donde estés. |
+| **Descuentos** | El precio que pagas de verdad con tu tarjeta de fidelización. |
+| **Cooperativas** | También las gasolineras que solo venden a socios o flotas. |
+| **Mapa** | Tus gasolineras en la tarjeta de mapa, con un marcador por gasolinera. |
+| **Automatizaciones** | La acción `get_prices` y avisos cuando baja el precio o cierra una gasolinera. |
 
-Requires Home Assistant 2026.11 or later.
+Está en castellano, catalán, gallego, euskera e inglés.
+
+![Mapa con gasolineras de Madrid](https://raw.githubusercontent.com/jjprz/home-assistant-geoportal-gasolineras/main/images/map-es.png)
+
+## Instalación
+
+Necesita Home Assistant 2026.11 o posterior.
 
 <!-- ha-marketplace:exclude-start -->
-[![Open in your Home Assistant Marketplace](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=jjprz&repository=home-assistant-geoportal-gasolineras&category=integration)
+[![Abrir en el Marketplace de tu Home Assistant](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=jjprz&repository=home-assistant-geoportal-gasolineras&category=integration)
 
-1. In Home Assistant, go to **Settings** > **Marketplace**.
-2. Search for **Spain fuel prices** and install it. If it is not listed yet, add this repository by its link: `https://github.com/jjprz/home-assistant-geoportal-gasolineras`.
-3. Restart Home Assistant.
+1. En Home Assistant, ve a **Ajustes** > **Marketplace**.
+2. Busca **Spain fuel prices** e instálala. Si todavía no aparece, añade este repositorio por su enlace: `https://github.com/jjprz/home-assistant-geoportal-gasolineras`.
+3. Reinicia Home Assistant.
 <!-- ha-marketplace:exclude-end -->
 
-Then add it with this button, or go to **Settings** > **Devices & services** > **Add integration** and search for **Spain fuel prices**:
+Después añádela con este botón, o desde **Ajustes** > **Dispositivos y servicios** > **Añadir integración**, buscando **Spain fuel prices**:
 
-[![Add the integration to your Home Assistant](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=geoportal_gasolineras)
+[![Añadir la integración a tu Home Assistant](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=geoportal_gasolineras)
 
-It creates a single entry; add your fuel stations and zones to it.
+Se crea una sola entrada, y dentro añades tus gasolineras y zonas.
 
-## Add a fuel station
+## Gasolineras
 
-On the **Spain fuel prices** integration page, select **Add fuel station** and choose how to find it:
+En la página de la integración, pulsa **Añadir gasolinera** y elige cómo encontrarla:
 
-- **Choose from a list**: province, municipality and fuel station. Stations that only sell to members or fleets, such as agricultural cooperatives, are listed too.
-- **Near home**: a province and a distance; stations within that distance of your home location are listed, closest first.
-- **Enter the station code**: search the station on the [Geoportal Gasolineras](https://geoportalgasolineras.es) map and open its page; the code is the number in the page address.
+- **Elegir de una lista**: provincia, municipio y gasolinera.
+- **Cerca de casa**: una provincia y una distancia; salen de la más cercana a la más lejana.
+- **Escribir el código**: búscala en el mapa del [Geoportal Gasolineras](https://geoportalgasolineras.es) y abre su ficha; el código es el número de la dirección de la página.
 
-Each station is a device named after its brand and municipality, such as "Repsol La Roda de Andalucía". To rename it, show it on the map or choose which fuels have sensors, select **Reconfigure** in its menu. On the map each station has a single marker: the sensor of its first fuel, or of the one chosen in **Fuel on the map**. By default every fuel it sells has a sensor, also the ones it starts selling later.
+Cada gasolinera es un dispositivo, por ejemplo «Repsol Madrid», con:
 
-### Discounts
+- **Un sensor de precio por combustible**, en €/L (€/kg para gas natural, biogás, hidrógeno y amoniaco).
+- **Abierta**: según su horario publicado, cambia a la hora exacta de abrir y cerrar. Queda desconocido si el horario no se entiende.
 
-If you get a discount at a station, such as with a fuel card, set it in **Reconfigure**: in euro cents per litre, as a percentage, or both (the percentage is applied first). A **… with discount** sensor is then added for each fuel (not for AdBlue), with the price you pay. The normal sensors keep the price at the pump, and zones compare those. Remove the discount to delete these sensors. The `get_prices` action also returns the discounted prices, and sorts by them.
+En **Reconfigurar**, en su menú, puedes:
 
-## Add a zone
+- Cambiarle el nombre.
+- **Elegir los combustibles** que tienen sensor. Por defecto, todos los que vende, también los que empiece a vender.
+- **Mostrarla en el mapa**. Lleva la ubicación un solo sensor, el del primer combustible o el que elijas en **Combustible en el mapa**, para que salga un único marcador.
+- Poner un **descuento**, en céntimos por litro, en porcentaje o los dos (primero el porcentaje). Se añade un sensor **… con descuento** por cada combustible, salvo el AdBlue, con el precio que pagas. Los sensores normales siguen con el precio del surtidor.
 
-A zone compares the prices of one or more fuels at the fuel stations selling to the public in an area. Select **Add zone** and choose:
+## Zonas
 
-- **In a municipality**: the province, the municipality and the fuels.
-- **Within a distance**: the fuels, a distance and a place (your home by default). To follow someone or a device instead, such as your phone on a trip, choose it in **Follow**: the zone moves with them. It is updated every 30 minutes, and also when they move a quarter of the distance, at most every 5 minutes.
+Una zona compara uno o varios combustibles en las gasolineras **de venta al público** de un área. Pulsa **Añadir zona** y elige:
 
-## Entities
+- **En un municipio**: provincia, municipio y combustibles.
+- **Por distancia**: combustibles, distancia y sitio (por defecto, tu casa). En **Seguir a** puedes elegir una persona o un dispositivo, como tu móvil, y la zona se mueve con él. Se actualiza cada 30 minutos y también cuando se mueve una cuarta parte de la distancia, como mucho cada 5 minutos.
 
-Each fuel station has:
+Por cada combustible tiene **Precio mínimo**, **Precio medio** y **Gasolinera más barata**, que lleva como atributos su código, su precio, cuántas gasolineras se comparan y, en las zonas por distancia, a cuántos km está. Si la zona tiene varios combustibles, cada sensor lleva el suyo en el nombre, por ejemplo **Precio mínimo de Gasoleo A**.
 
-- **Price sensors**: one for each fuel it sells, in €/L (€/kg for natural gas, biogas, hydrogen and ammonia). New fuels are added automatically.
-- **Open**: on while the station is open, from its published opening hours. It changes at the opening and closing time. Unknown if the opening hours cannot be understood.
+En **Reconfigurar** puedes cambiar el nombre, los combustibles y la distancia.
 
-To change its name, its fuels or its distance, select **Reconfigure** in its menu.
+## Acción `get_prices`
 
-Each zone has, for each fuel, **Lowest price**, **Average price** and **Cheapest station** (named after the fuel when the zone has several, such as **Lowest price of Gasoleo A**) (with the station code, the price, the number of stations compared and, in zones by distance, the distance in km as attributes).
-
-## Action `geoportal_gasolineras.get_prices`
-
-Returns the prices of your fuel stations. If a fuel is given, only the stations selling it are returned, cheapest first.
+Devuelve los precios de tus gasolineras. Si eliges un combustible, solo las que lo venden, de la más barata a la más cara (contando su descuento).
 
 ```yaml
 action: geoportal_gasolineras.get_prices
@@ -73,24 +86,24 @@ data:
 response_variable: prices
 ```
 
-Each item of `stations` has `name`, `station_id`, `address`, `municipality` and `open`, plus `price` when a fuel is given, or `prices` with every fuel otherwise. Stations with a discount also have `discounted_price` or `discounted_prices`.
+Cada elemento de `stations` tiene `name`, `station_id`, `address`, `municipality` y `open`, más `price` si eliges combustible o `prices` con todos si no. Con descuento, también `discounted_price` o `discounted_prices`.
 
-## Examples
+## Ejemplos
 
-Notify when diesel is cheap:
+Avisar cuando el gasóleo baje de 1,50 €/L:
 
 ```yaml
 triggers:
   - trigger: numeric_state
-    entity_id: sensor.repsol_la_roda_de_andalucia_diesel_a
+    entity_id: sensor.repsol_madrid_gasoleo_a
     below: 1.5
 actions:
-  - action: notify.mobile_app_phone
+  - action: notify.mobile_app_telefono
     data:
-      message: "Diesel A is at {{ states('sensor.repsol_la_roda_de_andalucia_diesel_a') }} €/L"
+      message: "Gasóleo A a {{ states('sensor.repsol_madrid_gasoleo_a') }} €/L"
 ```
 
-Tell the cheapest open station:
+Decir cuál es la gasolinera abierta más barata:
 
 ```yaml
 sequence:
@@ -98,35 +111,37 @@ sequence:
     data:
       fuel: diesel_a
     response_variable: prices
-  - action: notify.mobile_app_phone
+  - action: notify.mobile_app_telefono
     data:
       message: >
-        {% set cheapest = prices.stations | selectattr('open') | first %}
-        {{ cheapest.name }}: {{ cheapest.price }} €/L
+        {% set barata = prices.stations | selectattr('open') | first %}
+        {{ barata.name }}: {{ barata.price }} €/L
 ```
 
-Follow the trend of a price with the built-in helpers: **Statistics** (for example, the change over the last 7 days) or **Trend** (on while the price keeps rising or falling). Create them in **Settings** > **Devices & services** > **Helpers**.
+Para ver si un precio sube o baja, usa los ayudantes **Estadísticas** (por ejemplo, el cambio en 7 días) o **Tendencia**, en **Ajustes** > **Dispositivos y servicios** > **Ayudantes**.
 
-## Data updates
+## Datos
 
-The integration polls every 30 minutes, with one request per station and one per zone, all at the same time.
+Se consultan cada 30 minutos, con una petición por gasolinera y otra por zona y combustible, todas a la vez.
 
-## Known limitations
+## Limitaciones
 
-- The data comes from the service behind the Geoportal Gasolineras website, which is not documented and may change without notice.
-- Some stations publish opening hours that cannot be understood, such as "L: 24H"; their **Open** sensor is unknown.
-- Zones only include stations with public sales.
+- Los datos salen del servicio interno de la web del Geoportal, que no está documentado y puede cambiar sin aviso.
+- Algunas gasolineras publican horarios que no se entienden, como «L: 24H»; su sensor **Abierta** queda desconocido.
+- Las zonas solo cuentan gasolineras de venta al público.
 
-## Troubleshooting
+## Problemas
 
-- **Cannot connect**: the Geoportal Gasolineras website is sometimes slow or down. The integration tries again on the next update.
-- **A fuel station is no longer listed**: if it closes or stops reporting, a repair issue appears in **Settings** > **System** > **Repairs** after a few failed updates; select it to remove the station.
-- **A price sensor is unavailable**: the station stopped selling that fuel.
+- **No se puede conectar**: la web del Geoportal a veces va lenta o se cae. Se vuelve a intentar en la siguiente actualización.
+- **Una gasolinera ya no aparece**: si cierra o deja de publicar precios, tras varias actualizaciones sale un aviso en **Ajustes** > **Sistema** > **Reparaciones** para borrarla.
+- **Un sensor de precio no está disponible**: la gasolinera ha dejado de vender ese combustible.
 
-## Removal
+¿Algo más? Abre una [incidencia](https://github.com/jjprz/home-assistant-geoportal-gasolineras/issues).
 
-Remove the integration from **Settings** > **Devices & services**. To remove one station or zone, select **Delete** in its menu.
+## Desinstalar
 
-## Credits
+Borra la integración desde **Ajustes** > **Dispositivos y servicios**. Para quitar una sola gasolinera o zona, usa **Eliminar** en su menú.
 
-Data: Geoportal Gasolineras. The logo is the Geoportal Gasolineras logo. This integration is not affiliated with Geoportal Gasolineras. Library: [aioprecioscarburantes](https://github.com/jjprz/aioprecioscarburantes).
+## Créditos
+
+Datos: Geoportal Gasolineras. El logo es el del Geoportal Gasolineras. Esta integración no está vinculada al Geoportal Gasolineras. Librería: [aioprecioscarburantes](https://github.com/jjprz/aioprecioscarburantes).
