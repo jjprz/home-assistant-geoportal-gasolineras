@@ -3,7 +3,7 @@
 from collections.abc import Generator
 from unittest.mock import AsyncMock, patch
 
-from aioprecioscarburantes import Municipality, Province, Station, StationList
+from aioprecioscarburantes import FuelType, Municipality, Province, Station
 from freezegun.api import FrozenDateTimeFactory
 from homeassistant.config_entries import ConfigSubentryData
 from homeassistant.core import HomeAssistant
@@ -80,10 +80,37 @@ def mock_setup_entry() -> Generator[AsyncMock]:
         yield mock
 
 
+def load_station(station_id: str) -> Station:
+    """Return a station page from the fixtures."""
+    name = (
+        "geoportal_estacion.json"
+        if station_id == "9683"
+        else (f"geoportal_estacion_{station_id}.json")
+    )
+    return Station.from_geoportal(load_json_object_fixture(name))
+
+
+def load_search(fuel: FuelType | None = None) -> list[Station]:
+    """Return the stations of La Roda de Andalucía, with a fuel's price or none."""
+    name = (
+        "geoportal_busqueda.json"
+        if fuel is None
+        else "geoportal_busqueda_producto.json"
+    )
+    return [
+        Station.from_search(
+            item,
+            province_id="41",
+            municipality_id="6139",
+            fuel=FuelType.DIESEL_A if fuel else None,
+        )
+        for item in load_json_object_fixture(name)["estaciones"]
+    ]
+
+
 @pytest.fixture
 def mock_client() -> Generator[AsyncMock]:
     """Mock the API client."""
-    stations = StationList.from_api(load_json_object_fixture("estaciones.json"))
     with (
         patch(
             "custom_components.geoportal_gasolineras.coordinator.PreciosCarburantes",
@@ -96,18 +123,29 @@ def mock_client() -> Generator[AsyncMock]:
     ):
         client = client_class.return_value
         client.get_provinces.return_value = [
-            Province.from_api(item)
-            for item in load_json_array_fixture("provincias.json")
+            Province.from_geoportal(item)
+            for item in load_json_object_fixture("geoportal_provincias.json")[
+                "provincias"
+            ]
         ]
         client.get_municipalities.return_value = [
-            Municipality.from_api(item)
-            for item in load_json_array_fixture("municipios.json")
+            Municipality.from_geoportal(item, "41")
+            for item in load_json_array_fixture("geoportal_municipios.json")
         ]
-        client.get_stations_by_municipality.return_value = stations
-        client.get_stations_by_province.return_value = stations
-        client.get_station_by_id.return_value = Station.from_geoportal(
-            load_json_object_fixture("geoportal_estacion.json")
-        )
+
+        async def get_stations(
+            province_id: str,
+            municipality_id: str | None = None,
+            fuel: FuelType | None = None,
+        ) -> list[Station]:
+            return load_search(fuel)
+
+        client.get_stations.side_effect = get_stations
+
+        async def get_station_by_id(station_id: str) -> Station:
+            return load_station(station_id)
+
+        client.get_station_by_id.side_effect = get_station_by_id
         yield client
 
 

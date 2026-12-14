@@ -87,9 +87,6 @@
       },
       "renewable_gasoline": {
         "default": "mdi:leaf"
-      },
-      "updated_at": {
-        "default": "mdi:clock-outline"
       }
     }
   },

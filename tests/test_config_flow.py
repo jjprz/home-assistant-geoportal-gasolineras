@@ -6,7 +6,7 @@ from unittest.mock import AsyncMock
 from aioprecioscarburantes import (
     PreciosCarburantesConnectionError,
     PreciosCarburantesNotFoundError,
-    StationList,
+    Station,
 )
 from homeassistant.config_entries import SOURCE_USER
 from homeassistant.const import CONF_NAME
@@ -26,6 +26,8 @@ from custom_components.geoportal_gasolineras.const import (
     SUBENTRY_TYPE_STATION,
     SUBENTRY_TYPE_ZONE,
 )
+
+from .conftest import load_search, load_station
 
 pytestmark = pytest.mark.usefixtures("mock_setup_entry")
 
@@ -111,12 +113,9 @@ async def test_same_name_gets_address(
     hass: HomeAssistant, mock_client: AsyncMock, empty_entry: MockConfigEntry
 ) -> None:
     """Test a second station with the same name gets its address."""
-    stations = mock_client.get_stations_by_municipality.return_value
-    shell = stations.stations[1]
-    mock_client.get_stations_by_municipality.return_value = StationList(
-        updated_at=stations.updated_at,
-        stations=[*stations.stations, type(shell)(**{**_fields(shell), "id": "1"})],
-    )
+    stations = load_search()
+    shell = next(station for station in stations if station.id == "6440")
+    _set_stations(mock_client, [*stations, replace(shell, id="1")])
     for station_id in ("6440", "1"):
         result = await _start(hass, empty_entry, "province")
         result = await _configure(result, hass, {CONF_PROVINCE_ID: "41"})
@@ -128,8 +127,9 @@ async def test_same_name_gets_address(
     ]
 
 
-def _fields(station: object) -> dict:
-    return {name: getattr(station, name) for name in station.__slots__}  # type: ignore[attr-defined]
+def _set_stations(mock_client: AsyncMock, stations: list[Station]) -> None:
+    mock_client.get_stations.side_effect = None
+    mock_client.get_stations.return_value = stations
 
 
 async def test_list_hides_added_stations(
@@ -148,7 +148,7 @@ async def test_list_hides_added_stations(
     ("side_effect", "return_value", "reason"),
     [
         (PreciosCarburantesConnectionError, None, "cannot_connect"),
-        (None, StationList(updated_at=None, stations=[]), "no_stations"),  # type: ignore[arg-type]
+        (None, [], "no_stations"),
     ],
 )
 async def test_municipality_aborts(
@@ -156,13 +156,14 @@ async def test_municipality_aborts(
     mock_client: AsyncMock,
     empty_entry: MockConfigEntry,
     side_effect: type[Exception] | None,
-    return_value: StationList | None,
+    return_value: list[Station] | None,
     reason: str,
 ) -> None:
     """Test the flow aborts when the stations cannot be listed."""
-    mock_client.get_stations_by_municipality.side_effect = side_effect
     if return_value is not None:
-        mock_client.get_stations_by_municipality.return_value = return_value
+        _set_stations(mock_client, return_value)
+    else:
+        mock_client.get_stations.side_effect = side_effect
     result = await _start(hass, empty_entry, "province")
     result = await _configure(result, hass, {CONF_PROVINCE_ID: "41"})
     result = await _configure(result, hass, {CONF_MUNICIPALITY_ID: "6139"})
@@ -202,6 +203,7 @@ async def test_add_by_code(
     assert result["errors"] == {"base": "cannot_connect"}
 
     mock_client.get_station_by_id.side_effect = None
+    mock_client.get_station_by_id.return_value = load_station("9683")
     result = await _configure(result, hass, {CONF_STATION_ID: " 9683 "})
     assert result["type"] is FlowResultType.CREATE_ENTRY
     subentry = next(iter(empty_entry.subentries.values()))
@@ -228,26 +230,20 @@ async def test_add_nearby(
     result = await _start(hass, empty_entry, "nearby")
     assert result["step_id"] == "nearby"
 
-    mock_client.get_stations_by_province.side_effect = PreciosCarburantesConnectionError
+    mock_client.get_stations.side_effect = PreciosCarburantesConnectionError
     result = await _configure(result, hass, {CONF_PROVINCE_ID: "41", CONF_RADIUS: 10})
     assert result["errors"] == {"base": "cannot_connect"}
 
-    mock_client.get_stations_by_province.side_effect = None
-    stations = mock_client.get_stations_by_province.return_value
-    mock_client.get_stations_by_province.return_value = StationList(
-        updated_at=stations.updated_at, stations=stations.stations[1:]
-    )
+    stations = load_search()
+    _set_stations(mock_client, [s for s in stations if s.id == "6440"])
     # Only the Shell, which is 2.5 km away
     result = await _configure(result, hass, {CONF_PROVINCE_ID: "41", CONF_RADIUS: 1})
     assert result["errors"] == {"base": "no_stations_nearby"}
 
     # A station without coordinates is left out
-    mock_client.get_stations_by_province.return_value = StationList(
-        updated_at=stations.updated_at,
-        stations=[
-            *stations.stations,
-            replace(stations.stations[0], id="1", latitude=None, longitude=None),
-        ],
+    _set_stations(
+        mock_client,
+        [*stations, replace(stations[0], id="1", latitude=None, longitude=None)],
     )
 
     result = await _configure(result, hass, {CONF_PROVINCE_ID: "41", CONF_RADIUS: 10})
@@ -257,6 +253,7 @@ async def test_add_nearby(
         "Repsol – Carretera Malaga, Granada, Sevilla Km. 124,90, "
         "La Roda de Andalucía (0.0 km)",
         "Shell – Autovia Autovia A-92 Km. 123, La Roda de Andalucía (2.5 km)",
+        "Cooperativa – Carretera De Pedrera Km. 2, La Roda de Andalucía (2.8 km)",
     ]
     result = await _configure(result, hass, {CONF_STATION_ID: "6440"})
     assert result["type"] is FlowResultType.CREATE_ENTRY
@@ -324,11 +321,9 @@ async def test_same_label_gets_code(
     hass: HomeAssistant, mock_client: AsyncMock, empty_entry: MockConfigEntry
 ) -> None:
     """Test stations with the same brand and address show their code."""
-    stations = mock_client.get_stations_by_municipality.return_value
-    shell = stations.stations[1]
-    mock_client.get_stations_by_municipality.return_value = replace(
-        stations, stations=[*stations.stations, replace(shell, id="1")]
-    )
+    stations = load_search()
+    shell = next(station for station in stations if station.id == "6440")
+    _set_stations(mock_client, [*stations, replace(shell, id="1")])
     result = await _start(hass, empty_entry, "province")
     result = await _configure(result, hass, {CONF_PROVINCE_ID: "41"})
     result = await _configure(result, hass, {CONF_MUNICIPALITY_ID: "6139"})
@@ -337,6 +332,7 @@ async def test_same_label_gets_code(
         for option in result["data_schema"].schema[CONF_STATION_ID].config["options"]
     ]
     assert labels == [
+        "Cooperativa – Carretera De Pedrera Km. 2",
         "Repsol – Carretera Malaga, Granada, Sevilla Km. 124,90",
         "Shell – Autovia Autovia A-92 Km. 123 (#1)",
         "Shell – Autovia Autovia A-92 Km. 123 (#6440)",

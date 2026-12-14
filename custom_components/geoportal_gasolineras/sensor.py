@@ -1,12 +1,10 @@
 """Sensors for Spain fuel prices (Geoportal Gasolineras)."""
 
-from datetime import datetime
 from statistics import mean
 from typing import Any, override
 
 from aioprecioscarburantes import FuelType, Station
 from homeassistant.components.sensor import (
-    SensorDeviceClass,
     SensorEntity,
     SensorStateClass,
 )
@@ -15,7 +13,6 @@ from homeassistant.const import (
     ATTR_LATITUDE,
     ATTR_LONGITUDE,
     CURRENCY_EURO,
-    EntityCategory,
     UnitOfMass,
     UnitOfVolume,
 )
@@ -27,7 +24,6 @@ from homeassistant.helpers.update_coordinator import CoordinatorEntity
 from .const import (
     ATTRIBUTION,
     CONF_FUEL,
-    CONF_MUNICIPALITY_ID,
     CONF_SHOW_ON_MAP,
     CONF_STATION_ID,
     CONFIGURATION_URL,
@@ -92,12 +88,6 @@ async def async_setup_entry(
                 if (station_id, fuel) not in added:
                     added.add((station_id, fuel))
                     entities.append(FuelPriceSensor(coordinator, subentry, fuel))
-            if (
-                station_id in coordinator.data.updated_at
-                and (station_id, "updated_at") not in added
-            ):
-                added.add((station_id, "updated_at"))
-                entities.append(UpdatedAtSensor(coordinator, subentry, "updated_at"))
             if entities:
                 async_add_entities(entities, config_subentry_id=subentry.subentry_id)
 
@@ -151,20 +141,6 @@ class FuelPriceSensor(StationEntity, SensorEntity):
         return {ATTR_LATITUDE: station.latitude, ATTR_LONGITUDE: station.longitude}
 
 
-class UpdatedAtSensor(StationEntity, SensorEntity):
-    """When the Ministry published the prices."""
-
-    _attr_device_class = SensorDeviceClass.TIMESTAMP
-    _attr_entity_category = EntityCategory.DIAGNOSTIC
-    _attr_translation_key = "updated_at"
-
-    @property
-    @override
-    def native_value(self) -> datetime | None:
-        """Return the publication time."""
-        return self.coordinator.data.updated_at.get(self._station_id)
-
-
 class ZoneSensor(CoordinatorEntity[GeoportalGasolinerasCoordinator], SensorEntity):
     """Lowest price, average price or cheapest station of a fuel in a municipality."""
 
@@ -180,7 +156,7 @@ class ZoneSensor(CoordinatorEntity[GeoportalGasolinerasCoordinator], SensorEntit
         """Initialize the sensor."""
         super().__init__(coordinator)
         self._key = key
-        self._municipality_id: str = subentry.data[CONF_MUNICIPALITY_ID]
+        self._zone_id = subentry.subentry_id
         self._fuel = FuelType[subentry.data[CONF_FUEL].upper()]
         self._attr_translation_key = key
         self._attr_unique_id = f"zone_{subentry.unique_id}_{key}"
@@ -199,9 +175,7 @@ class ZoneSensor(CoordinatorEntity[GeoportalGasolinerasCoordinator], SensorEntit
         """Return the stations of the municipality selling the fuel."""
         return [
             station
-            for station in self.coordinator.data.municipalities.get(
-                self._municipality_id, []
-            )
+            for station in self.coordinator.data.zones.get(self._zone_id, [])
             if self._fuel in station.prices
         ]
 

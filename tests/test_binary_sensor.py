@@ -4,6 +4,7 @@ from dataclasses import replace
 from datetime import timedelta
 from unittest.mock import AsyncMock
 
+from aioprecioscarburantes import Station
 from freezegun.api import FrozenDateTimeFactory
 from homeassistant.const import STATE_OFF, STATE_ON, STATE_UNKNOWN
 from homeassistant.core import HomeAssistant
@@ -12,7 +13,7 @@ from pytest_homeassistant_custom_component.common import (
     async_fire_time_changed,
 )
 
-from custom_components.geoportal_gasolineras.const import SCAN_INTERVAL
+from .conftest import load_station
 
 REPSOL = "binary_sensor.repsol_la_roda_de_andalucia_open"
 COOPERATIVA = "binary_sensor.cooperativa_la_roda_de_andalucia_open"
@@ -54,13 +55,11 @@ async def test_unknown_hours(
     await hass.config_entries.async_setup(mock_config_entry.entry_id)
     await hass.async_block_till_done()
 
-    stations = mock_client.get_stations_by_municipality.return_value
-    mock_client.get_stations_by_municipality.return_value = replace(
-        stations,
-        stations=[replace(s, schedule="L: 24H") for s in stations.stations],
-    )
-    freezer.tick(SCAN_INTERVAL)
-    async_fire_time_changed(hass)
+    async def station_by_id(station_id: str) -> Station:
+        return replace(load_station(station_id), schedule="L: 24H")
+
+    mock_client.get_station_by_id.side_effect = station_by_id
+    await mock_config_entry.runtime_data.async_refresh()
     await hass.async_block_till_done()
     assert hass.states.get(REPSOL).state == STATE_UNKNOWN
 

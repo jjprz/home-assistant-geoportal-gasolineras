@@ -1,9 +1,8 @@
 """Tests for the repairs of Spain fuel prices (Geoportal Gasolineras)."""
 
-from dataclasses import replace
 from unittest.mock import AsyncMock
 
-from aioprecioscarburantes import PreciosCarburantesNotFoundError
+from aioprecioscarburantes import PreciosCarburantesNotFoundError, Station
 from freezegun.api import FrozenDateTimeFactory
 from homeassistant.components.repairs import repairs_flow_manager
 from homeassistant.core import HomeAssistant
@@ -13,10 +12,11 @@ from homeassistant.setup import async_setup_component
 import pytest
 from pytest_homeassistant_custom_component.common import (
     MockConfigEntry,
-    async_fire_time_changed,
 )
 
-from custom_components.geoportal_gasolineras.const import DOMAIN, SCAN_INTERVAL
+from custom_components.geoportal_gasolineras.const import DOMAIN
+
+from .conftest import load_station
 
 
 def _subentry_id(entry: MockConfigEntry, unique_id: str) -> str:
@@ -25,24 +25,21 @@ def _subentry_id(entry: MockConfigEntry, unique_id: str) -> str:
     )
 
 
-async def _tick(
-    hass: HomeAssistant, freezer: FrozenDateTimeFactory, times: int = 1
-) -> None:
+async def _tick(hass: HomeAssistant, entry: MockConfigEntry, times: int = 1) -> None:
     for _ in range(times):
-        freezer.tick(SCAN_INTERVAL)
-        async_fire_time_changed(hass)
+        await entry.runtime_data.async_refresh()
         await hass.async_block_till_done()
 
 
 def _remove(mock_client: AsyncMock, unique_id: str) -> None:
-    """Make a station disappear from the official list or the Geoportal web."""
-    if unique_id == "7370":
-        stations = mock_client.get_stations_by_municipality.return_value
-        mock_client.get_stations_by_municipality.return_value = replace(
-            stations, stations=stations.stations[1:]
-        )
-    else:
-        mock_client.get_station_by_id.side_effect = PreciosCarburantesNotFoundError
+    """Make a station disappear from the Geoportal."""
+
+    async def station_by_id(station_id: str) -> Station:
+        if station_id == unique_id:
+            raise PreciosCarburantesNotFoundError
+        return load_station(station_id)
+
+    mock_client.get_station_by_id.side_effect = station_by_id
 
 
 @pytest.mark.parametrize("unique_id", ["7370", "9683"])
@@ -58,18 +55,17 @@ async def test_issue_comes_and_goes(
     mock_config_entry.add_to_hass(hass)
     await hass.config_entries.async_setup(mock_config_entry.entry_id)
     issue_id = f"station_removed_{_subentry_id(mock_config_entry, unique_id)}"
-    stations = mock_client.get_stations_by_municipality.return_value
+    found = mock_client.get_station_by_id.side_effect
 
     # Missing twice is taken for a hiccup of the service
     _remove(mock_client, unique_id)
-    await _tick(hass, freezer, 2)
+    await _tick(hass, mock_config_entry, 2)
     assert not issue_registry.async_get_issue(DOMAIN, issue_id)
-    await _tick(hass, freezer)
+    await _tick(hass, mock_config_entry)
     assert issue_registry.async_get_issue(DOMAIN, issue_id)
 
-    mock_client.get_stations_by_municipality.return_value = stations
-    mock_client.get_station_by_id.side_effect = None
-    await _tick(hass, freezer)
+    mock_client.get_station_by_id.side_effect = found
+    await _tick(hass, mock_config_entry)
     assert not issue_registry.async_get_issue(DOMAIN, issue_id)
 
 
@@ -85,7 +81,7 @@ async def test_fix_removes_station(
     await hass.config_entries.async_setup(mock_config_entry.entry_id)
     subentry_id = _subentry_id(mock_config_entry, "9683")
     _remove(mock_client, "9683")
-    await _tick(hass, freezer, 3)
+    await _tick(hass, mock_config_entry, 3)
 
     manager = repairs_flow_manager(hass)
     assert manager is not None

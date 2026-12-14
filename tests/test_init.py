@@ -2,33 +2,49 @@
 
 from unittest.mock import AsyncMock
 
-from aioprecioscarburantes import PreciosCarburantesConnectionError, Station
+from aioprecioscarburantes import FuelType, PreciosCarburantesConnectionError, Station
 from freezegun.api import FrozenDateTimeFactory
 from homeassistant.config_entries import ConfigEntryState, ConfigSubentry
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers import entity_registry as er
 import pytest
 from pytest_homeassistant_custom_component.common import (
     MockConfigEntry,
-    async_fire_time_changed,
 )
 
 from custom_components.geoportal_gasolineras.const import (
     CONF_MUNICIPALITY_ID,
     CONF_STATION_ID,
-    SCAN_INTERVAL,
+    DOMAIN,
     SUBENTRY_TYPE_STATION,
 )
+
+from .conftest import load_station
+
+
+def _fail_station(mock_client: AsyncMock, failing: str) -> None:
+    """Make one station fail to fetch; the others still answer."""
+
+    async def station_by_id(station_id: str) -> Station:
+        if station_id == failing:
+            raise PreciosCarburantesConnectionError
+        return load_station(station_id)
+
+    mock_client.get_station_by_id.side_effect = station_by_id
 
 
 async def test_setup_and_unload(
     hass: HomeAssistant, mock_client: AsyncMock, mock_config_entry: MockConfigEntry
 ) -> None:
-    """Test one request per municipality, shared by stations and zones."""
+    """Test one request per station and one per zone."""
     mock_config_entry.add_to_hass(hass)
     await hass.config_entries.async_setup(mock_config_entry.entry_id)
     assert mock_config_entry.state is ConfigEntryState.LOADED
-    mock_client.get_stations_by_municipality.assert_called_once_with("6139")
-    mock_client.get_station_by_id.assert_called_once_with("9683")
+    assert sorted(c.args[0] for c in mock_client.get_station_by_id.call_args_list) == [
+        "7370",
+        "9683",
+    ]
+    mock_client.get_stations.assert_called_once_with("41", "6139", FuelType.DIESEL_A)
 
     await hass.config_entries.async_unload(mock_config_entry.entry_id)
     assert mock_config_entry.state is ConfigEntryState.NOT_LOADED
@@ -38,9 +54,7 @@ async def test_setup_retry_when_all_fail(
     hass: HomeAssistant, mock_client: AsyncMock, mock_config_entry: MockConfigEntry
 ) -> None:
     """Test setup is retried when nothing can be fetched."""
-    mock_client.get_stations_by_municipality.side_effect = (
-        PreciosCarburantesConnectionError
-    )
+    mock_client.get_stations.side_effect = PreciosCarburantesConnectionError
     mock_client.get_station_by_id.side_effect = PreciosCarburantesConnectionError
     mock_config_entry.add_to_hass(hass)
     await hass.config_entries.async_setup(mock_config_entry.entry_id)
@@ -54,7 +68,7 @@ async def test_partial_failure(
     freezer: FrozenDateTimeFactory,
 ) -> None:
     """Test a station that cannot be fetched does not stop the others."""
-    mock_client.get_station_by_id.side_effect = PreciosCarburantesConnectionError
+    _fail_station(mock_client, "9683")
     mock_config_entry.add_to_hass(hass)
     await hass.config_entries.async_setup(mock_config_entry.entry_id)
     assert mock_config_entry.state is ConfigEntryState.LOADED
@@ -65,9 +79,8 @@ async def test_partial_failure(
     )
 
     # It comes back: all its entities are added
-    mock_client.get_station_by_id.side_effect = None
-    freezer.tick(SCAN_INTERVAL)
-    async_fire_time_changed(hass)
+    _fail_station(mock_client, "")
+    await mock_config_entry.runtime_data.async_refresh()
     await hass.async_block_till_done()
     assert hass.states.get("sensor.cooperativa_la_roda_de_andalucia_diesel_a")
     assert (
@@ -107,62 +120,58 @@ async def test_outage_logged_once(
     freezer: FrozenDateTimeFactory,
     caplog: pytest.LogCaptureFixture,
 ) -> None:
-    """Test a municipality outage and its recovery are logged once each."""
-    stations = mock_client.get_stations_by_municipality.return_value
+    """Test an outage of the Geoportal and its recovery are logged once each."""
     mock_config_entry.add_to_hass(hass)
     await hass.config_entries.async_setup(mock_config_entry.entry_id)
+    station_by_id = mock_client.get_station_by_id.side_effect
+    stations = mock_client.get_stations.side_effect
 
-    mock_client.get_stations_by_municipality.side_effect = (
-        PreciosCarburantesConnectionError
-    )
+    mock_client.get_station_by_id.side_effect = PreciosCarburantesConnectionError
+    mock_client.get_stations.side_effect = PreciosCarburantesConnectionError
     for _ in range(2):
-        freezer.tick(SCAN_INTERVAL)
-        async_fire_time_changed(hass)
+        await mock_config_entry.runtime_data.async_refresh()
         await hass.async_block_till_done()
-    assert caplog.text.count("Prices of municipality 6139 are unavailable") == 1
+    assert caplog.text.count("The Geoportal cannot be reached") == 1
+    assert (
+        hass.states.get("sensor.repsol_la_roda_de_andalucia_diesel_a").state
+        == "unavailable"
+    )
 
-    mock_client.get_stations_by_municipality.side_effect = None
-    mock_client.get_stations_by_municipality.return_value = stations
-    freezer.tick(SCAN_INTERVAL)
-    async_fire_time_changed(hass)
+    mock_client.get_station_by_id.side_effect = station_by_id
+    mock_client.get_stations.side_effect = stations
+    await mock_config_entry.runtime_data.async_refresh()
     await hass.async_block_till_done()
-    assert "Prices of municipality 6139 are available again" in caplog.text
+    assert "The Geoportal can be reached again" in caplog.text
+    assert (
+        hass.states.get("sensor.repsol_la_roda_de_andalucia_diesel_a").state == "1.705"
+    )
 
 
-async def test_fallback_to_geoportal(
+async def test_remove_updated_at_sensors(
     hass: HomeAssistant,
     mock_client: AsyncMock,
     mock_config_entry: MockConfigEntry,
-    caplog: pytest.LogCaptureFixture,
+    entity_registry: er.EntityRegistry,
 ) -> None:
-    """Test stations are read from the Geoportal website while the Ministry is down."""
-    stations = mock_client.get_stations_by_municipality.return_value.stations
-    by_id = {station.id: station for station in stations}
-    cooperative = mock_client.get_station_by_id.return_value
-    by_id[cooperative.id] = cooperative
-
-    async def station_by_id(station_id: str) -> Station:
-        if station_id not in by_id:
-            raise PreciosCarburantesConnectionError
-        return by_id[station_id]
-
-    mock_client.get_stations_by_municipality.side_effect = (
-        PreciosCarburantesConnectionError
+    """Test the "Prices updated" sensors of older versions are deleted."""
+    mock_config_entry.add_to_hass(hass)
+    old = entity_registry.async_get_or_create(
+        "sensor", DOMAIN, "7370_updated_at", config_entry=mock_config_entry
     )
-    mock_client.get_station_by_id.side_effect = station_by_id
+    await hass.config_entries.async_setup(mock_config_entry.entry_id)
+    assert entity_registry.async_get(old.entity_id) is None
+    assert entity_registry.async_get("sensor.repsol_la_roda_de_andalucia_diesel_a")
+
+
+@pytest.mark.parametrize("method", ["get_station_by_id", "get_stations"])
+async def test_unexpected_error(
+    hass: HomeAssistant,
+    mock_client: AsyncMock,
+    mock_config_entry: MockConfigEntry,
+    method: str,
+) -> None:
+    """Test an unexpected error is not taken for a missing station or zone."""
+    getattr(mock_client, method).side_effect = ValueError
     mock_config_entry.add_to_hass(hass)
     await hass.config_entries.async_setup(mock_config_entry.entry_id)
-    await hass.async_block_till_done()
-
-    assert mock_config_entry.state is ConfigEntryState.LOADED
-    assert (
-        hass.states.get("sensor.repsol_la_roda_de_andalucia_diesel_a").state == "1.825"
-    )
-    assert hass.states.get("sensor.cooperativa_la_roda_de_andalucia_diesel_b")
-    # The zone needs the Ministry's list of the whole municipality
-    assert (
-        hass.states.get("sensor.gasoleo_a_la_roda_de_andalucia_lowest_price") is None
-        or hass.states.get("sensor.gasoleo_a_la_roda_de_andalucia_lowest_price").state
-        == "unavailable"
-    )
-    assert "trying the Geoportal website" in caplog.text
+    assert mock_config_entry.state is ConfigEntryState.SETUP_RETRY

@@ -225,9 +225,6 @@
       },
       "lowest_price": {
         "name": "Precio mínimo"
-      },
-      "updated_at": {
-        "name": "Precios actualizados"
       }
     }
   },
@@ -247,7 +244,7 @@
         },
         "step": {
           "confirm": {
-            "description": "El Ministerio ya no publica la gasolinera {name}; puede que haya cerrado. Pulsa **Enviar** para borrarla.",
+            "description": "El Geoportal ya no publica la gasolinera {name}; puede que haya cerrado. Pulsa **Enviar** para borrarla.",
             "title": "La gasolinera {name} ya no aparece"
           }
         }

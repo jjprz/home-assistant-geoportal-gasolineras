@@ -2,7 +2,7 @@
 
 [Leer en español](README.es.md)
 
-Home Assistant integration for the prices of fuel stations in Spain. It uses the official data of the Spanish Ministry, the same shown on the [Geoportal Gasolineras](https://geoportalgasolineras.es) website. Every fuel station in Spain must report its prices to the Ministry. No account or API key is needed.
+Home Assistant integration for the prices of fuel stations in Spain. It reads the prices from the [Geoportal Gasolineras](https://geoportalgasolineras.es) website, where every fuel station in Spain must publish them. No account or API key is needed.
 
 Use it to:
 
@@ -28,9 +28,9 @@ Then go to **Settings** > **Devices & services** > **Add integration** and searc
 
 On the **Spain fuel prices** integration page, select **Add fuel station** and choose how to find it:
 
-- **Choose from a list**: province, municipality and fuel station.
+- **Choose from a list**: province, municipality and fuel station. Stations that only sell to members or fleets, such as agricultural cooperatives, are listed too.
 - **Near home**: a province and a distance; stations within that distance of your home location are listed, closest first.
-- **Enter the station code**: stations that only sell to members or fleets, such as agricultural cooperatives, can only be added this way. The code is the number at the end of the address of the station page on the Geoportal Gasolineras website.
+- **Enter the station code**: the code is the number at the end of the address of the station page on the Geoportal Gasolineras website.
 
 Each station is a device named after its brand and municipality, such as "Repsol La Roda de Andalucía". To rename it or show it on the map, select **Reconfigure** in its menu.
 
@@ -44,7 +44,6 @@ Each fuel station has:
 
 - **Price sensors**: one for each fuel it sells, in €/L (€/kg for natural gas, biogas, hydrogen and ammonia). New fuels are added automatically.
 - **Open**: on while the station is open, from its published opening hours. It changes at the opening and closing time. Unknown if the opening hours cannot be understood.
-- **Prices updated** (diagnostic): when the Ministry published the prices. Not for stations added by code.
 
 Each zone has **Lowest price**, **Average price** and **Cheapest station** (with the station code, the price and the number of stations compared as attributes).
 
@@ -93,18 +92,17 @@ sequence:
 
 ## Data updates
 
-The integration polls every 30 minutes, which is how often the Ministry publishes new prices, with one request per municipality, however many stations and zones you have in it. Stations added by code are read one by one from the Geoportal Gasolineras website. If the Ministry's service is down, the stations of the affected municipalities are also read one by one from the Geoportal Gasolineras website until it is back; zones and **Prices updated** are unavailable meanwhile.
+The integration polls every 30 minutes, with one request per station and one per zone, all at the same time.
 
 ## Known limitations
 
-- Stations that only sell to members or fleets are not in the Ministry's open data. When added by code, their data comes from the service behind the Geoportal Gasolineras website, which is not documented and may change.
+- The data comes from the service behind the Geoportal Gasolineras website, which is not documented and may change without notice.
 - Some stations publish opening hours that cannot be understood, such as "L: 24H"; their **Open** sensor is unknown.
 - Zones only include stations with public sales.
-- At times the Ministry's server only accepts an old cipher (AES256-GCM-SHA384). The integration then retries with it, for that server only.
 
 ## Troubleshooting
 
-- **Cannot connect**: the Ministry's service is sometimes slow or down. The integration tries again on the next update.
+- **Cannot connect**: the Geoportal Gasolineras website is sometimes slow or down. The integration tries again on the next update.
 - **A fuel station is no longer listed**: if it closes or stops reporting, a repair issue appears in **Settings** > **System** > **Repairs** after a few failed updates; select it to remove the station.
 - **A price sensor is unavailable**: the station stopped selling that fuel.
 
@@ -114,4 +112,4 @@ Remove the integration from **Settings** > **Devices & services**. To remove one
 
 ## Credits
 
-Data: Spanish Ministry for the Ecological Transition (Geoportal Gasolineras). The logo is the Geoportal Gasolineras logo. This integration is not affiliated with the Ministry. Library: [aioprecioscarburantes](https://github.com/jjprz/aioprecioscarburantes).
+Data: Geoportal Gasolineras. The logo is the Geoportal Gasolineras logo. This integration is not affiliated with Geoportal Gasolineras. Library: [aioprecioscarburantes](https://github.com/jjprz/aioprecioscarburantes).

@@ -30,9 +30,9 @@ async def test_get_prices(
                 "municipality": "La Roda de Andalucía",
                 "open": True,
                 "prices": {
-                    "diesel_a": 1.825,
-                    "diesel_premium": 1.875,
-                    "gasoline_95_e5": 1.575,
+                    "diesel_a": 1.705,
+                    "diesel_premium": 1.755,
+                    "gasoline_95_e5": 1.499,
                 },
             },
             {
@@ -51,8 +51,8 @@ async def test_get_prices(
     )
     assert response is not None
     assert [(s["station_id"], s["price"]) for s in response["stations"]] == [  # type: ignore[union-attr,index]
+        ("7370", 1.705),
         ("9683", 1.802),
-        ("7370", 1.825),
     ]
 
 

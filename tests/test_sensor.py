@@ -3,7 +3,7 @@
 from dataclasses import replace
 from unittest.mock import AsyncMock, patch
 
-from aioprecioscarburantes import FuelType, PreciosCarburantesConnectionError
+from aioprecioscarburantes import FuelType, PreciosCarburantesConnectionError, Station
 from freezegun.api import FrozenDateTimeFactory
 from homeassistant.const import STATE_UNAVAILABLE, Platform
 from homeassistant.core import HomeAssistant
@@ -11,10 +11,9 @@ from homeassistant.helpers import entity_registry as er
 import pytest
 from pytest_homeassistant_custom_component.common import (
     MockConfigEntry,
-    async_fire_time_changed,
 )
 
-from custom_components.geoportal_gasolineras.const import SCAN_INTERVAL
+from .conftest import load_station
 
 REPSOL_DIESEL = "sensor.repsol_la_roda_de_andalucia_diesel_a"
 REPSOL_E5 = "sensor.repsol_la_roda_de_andalucia_gasoline_95_e5"
@@ -26,12 +25,11 @@ EXPECTED = {
     Platform.SENSOR: {
         "sensor.cooperativa_la_roda_de_andalucia_diesel_a": ("1.802", "€/L"),
         "sensor.cooperativa_la_roda_de_andalucia_diesel_b": ("1.477", "€/L"),
-        "sensor.repsol_la_roda_de_andalucia_diesel_a": ("1.825", "€/L"),
-        "sensor.repsol_la_roda_de_andalucia_premium_diesel": ("1.875", "€/L"),
-        "sensor.repsol_la_roda_de_andalucia_gasoline_95_e5": ("1.575", "€/L"),
-        "sensor.repsol_la_roda_de_andalucia_prices_updated": (None, None),
-        "sensor.gasoleo_a_la_roda_de_andalucia_lowest_price": ("1.825", "€/L"),
-        "sensor.gasoleo_a_la_roda_de_andalucia_average_price": ("1.855", "€/L"),
+        "sensor.repsol_la_roda_de_andalucia_diesel_a": ("1.705", "€/L"),
+        "sensor.repsol_la_roda_de_andalucia_premium_diesel": ("1.755", "€/L"),
+        "sensor.repsol_la_roda_de_andalucia_gasoline_95_e5": ("1.499", "€/L"),
+        "sensor.gasoleo_a_la_roda_de_andalucia_lowest_price": ("1.705", "€/L"),
+        "sensor.gasoleo_a_la_roda_de_andalucia_average_price": ("1.795", "€/L"),
         "sensor.gasoleo_a_la_roda_de_andalucia_cheapest_station": (None, None),
     },
     Platform.BINARY_SENSOR: {
@@ -72,9 +70,8 @@ async def test_entities(
     assert len(devices) == (3 if platform is Platform.SENSOR else 2)
 
 
-async def _tick(hass: HomeAssistant, freezer: FrozenDateTimeFactory) -> None:
-    freezer.tick(SCAN_INTERVAL)
-    async_fire_time_changed(hass)
+async def _tick(hass: HomeAssistant, entry: MockConfigEntry) -> None:
+    await entry.runtime_data.async_refresh()
     await hass.async_block_till_done()
 
 
@@ -85,8 +82,9 @@ async def test_zone(
     mock_config_entry.add_to_hass(hass)
     await hass.config_entries.async_setup(mock_config_entry.entry_id)
     await hass.async_block_till_done()
-    assert hass.states.get(f"{ZONE}_lowest_price").state == "1.825"
-    assert hass.states.get(f"{ZONE}_average_price").state == "1.855"
+    # The cooperative sells cheaper, but only to its members: left out
+    assert hass.states.get(f"{ZONE}_lowest_price").state == "1.705"
+    assert hass.states.get(f"{ZONE}_average_price").state == "1.795"
     cheapest = hass.states.get(f"{ZONE}_cheapest_station")
     assert cheapest.state == "Repsol – Carretera Malaga, Granada, Sevilla Km. 124,90"
     assert cheapest.attributes["station_id"] == "7370"
@@ -103,33 +101,37 @@ async def test_updates(
     mock_config_entry.add_to_hass(hass)
     await hass.config_entries.async_setup(mock_config_entry.entry_id)
     await hass.async_block_till_done()
-    assert hass.states.get(REPSOL_DIESEL).state == "1.825"
+    assert hass.states.get(REPSOL_DIESEL).state == "1.705"
 
     # Nobody sells diesel A any more and the Repsol starts selling LPG
-    stations = mock_client.get_stations_by_municipality.return_value
-    changed = []
-    for station in stations.stations:
+    async def station_by_id(station_id: str) -> Station:
+        station = load_station(station_id)
         prices = {k: v for k, v in station.prices.items() if k is not FuelType.DIESEL_A}
         prices[FuelType.LPG] = 0.999
-        changed.append(replace(station, prices=prices))
-    mock_client.get_stations_by_municipality.return_value = replace(
-        stations, stations=changed
-    )
-    await _tick(hass, freezer)
+        return replace(station, prices=prices)
+
+    mock_client.get_station_by_id.side_effect = station_by_id
+    mock_client.get_stations.side_effect = None
+    mock_client.get_stations.return_value = []
+    await _tick(hass, mock_config_entry)
     assert hass.states.get(REPSOL_DIESEL).state == STATE_UNAVAILABLE
     assert hass.states.get(f"{ZONE}_lowest_price").state == STATE_UNAVAILABLE
-    assert hass.states.get(REPSOL_E5).state == "1.575"
+    assert hass.states.get(REPSOL_E5).state == "1.499"
     assert hass.states.get("sensor.repsol_la_roda_de_andalucia_lpg").state == "0.999"
 
     # The cooperative cannot be fetched: only its entities become unavailable
-    mock_client.get_station_by_id.side_effect = PreciosCarburantesConnectionError
-    await _tick(hass, freezer)
+    async def cooperative_fails(station_id: str) -> Station:
+        if station_id == "9683":
+            raise PreciosCarburantesConnectionError
+        return await station_by_id(station_id)
+
+    mock_client.get_station_by_id.side_effect = cooperative_fails
+    await _tick(hass, mock_config_entry)
     assert hass.states.get(COOPERATIVA_DIESEL_B).state == STATE_UNAVAILABLE
-    assert hass.states.get(REPSOL_E5).state == "1.575"
+    assert hass.states.get(REPSOL_E5).state == "1.499"
 
     # Nothing can be fetched
-    mock_client.get_stations_by_municipality.side_effect = (
-        PreciosCarburantesConnectionError
-    )
-    await _tick(hass, freezer)
+    mock_client.get_station_by_id.side_effect = PreciosCarburantesConnectionError
+    mock_client.get_stations.side_effect = PreciosCarburantesConnectionError
+    await _tick(hass, mock_config_entry)
     assert hass.states.get(REPSOL_E5).state == STATE_UNAVAILABLE

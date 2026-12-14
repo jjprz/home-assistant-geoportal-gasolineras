@@ -28,7 +28,8 @@ async def test_diagnostics(
     data = diagnostics["data"]
     assert set(data["stations"]) == {"7370", "9683"}
     assert data["stations"]["7370"]["brand"] == "REPSOL"
-    assert data["stations"]["7370"]["prices"]["Gasoleo A"] == 1.825
+    assert data["stations"]["7370"]["prices"]["Gasoleo A"] == 1.705
     assert data["stations"]["9683"]["sale_type"] == "R"
-    assert set(data["updated_at"]) == {"7370"}
-    assert [s["id"] for s in data["municipalities"]["6139"]] == ["7370", "6440"]
+    # Zones only keep the stations selling to the public
+    zone = next(iter(data["zones"].values()))
+    assert sorted(s["id"] for s in zone) == ["6440", "7370"]

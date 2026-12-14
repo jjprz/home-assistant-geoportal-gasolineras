@@ -244,14 +244,14 @@ class StationSubentryFlow(_LocationSubentryFlow):
             self._province_id = user_input[CONF_PROVINCE_ID]
             radius = user_input[CONF_RADIUS] * 1000
             try:
-                result = await self._client.get_stations_by_province(self._province_id)
+                stations = await self._client.get_stations(self._province_id)
             except PreciosCarburantesError:
                 _LOGGER.debug("Cannot get stations", exc_info=True)
                 errors["base"] = "cannot_connect"
             else:
                 home = (self.hass.config.latitude, self.hass.config.longitude)
                 nearby: list[tuple[float, Station]] = []
-                for station in result.stations:
+                for station in stations:
                     if station.latitude is None or station.longitude is None:
                         continue
                     meters = distance(*home, station.latitude, station.longitude)
@@ -298,15 +298,15 @@ class StationSubentryFlow(_LocationSubentryFlow):
     async def _async_after_municipality(self) -> SubentryFlowResult:
         """List the stations of the municipality."""
         try:
-            result = await self._client.get_stations_by_municipality(
-                self._municipality_id
+            stations = await self._client.get_stations(
+                self._province_id, self._municipality_id
             )
         except PreciosCarburantesError:
             _LOGGER.debug("Cannot get stations", exc_info=True)
             return self.async_abort(reason="cannot_connect")
         self._stations = {
             station.id: station
-            for station in result.stations
+            for station in stations
             if not self._is_configured(station.id)
         }
         if not self._stations:

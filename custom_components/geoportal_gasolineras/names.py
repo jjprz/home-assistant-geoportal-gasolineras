@@ -4,7 +4,7 @@ import re
 
 from aioprecioscarburantes import Station
 
-# The Ministry lists "Roda de Andalucía (La)"; people say "La Roda de Andalucía"
+# The Geoportal lists "Roda de Andalucía (La)"; people say "La Roda de Andalucía"
 _TRAILING_ARTICLE = re.compile(r"^(?P<name>.+?)\s*\((?P<article>[^)]+)\)$")
 
 

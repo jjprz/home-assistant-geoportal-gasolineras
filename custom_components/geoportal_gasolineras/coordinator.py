@@ -1,15 +1,16 @@
 """Data update coordinator for Spain fuel prices (Geoportal Gasolineras)."""
 
-from collections import defaultdict
+import asyncio
 from dataclasses import dataclass, field
-from datetime import datetime
 import logging
 from typing import override
 
 from aioprecioscarburantes import (
+    FuelType,
     PreciosCarburantes,
     PreciosCarburantesError,
     PreciosCarburantesNotFoundError,
+    SaleType,
     Station,
 )
 from homeassistant.config_entries import ConfigEntry, ConfigSubentry
@@ -19,7 +20,9 @@ from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
 from .const import (
+    CONF_FUEL,
     CONF_MUNICIPALITY_ID,
+    CONF_PROVINCE_ID,
     CONF_STATION_ID,
     DOMAIN,
     SCAN_INTERVAL,
@@ -30,7 +33,7 @@ from .const import (
 _LOGGER = logging.getLogger(__name__)
 
 # A station must be missing this many updates in a row (1.5 hours) before the
-# repair issue is raised, so a hiccup of the service is not taken for a closure
+# repair issue is raised, so a hiccup of the Geoportal is not taken for a closure
 MISSES_BEFORE_ISSUE = 3
 
 type GeoportalGasolinerasConfigEntry = ConfigEntry[GeoportalGasolinerasCoordinator]
@@ -42,10 +45,8 @@ class GeoportalGasolinerasData:
 
     # Configured stations by id
     stations: dict[str, Station] = field(default_factory=dict)
-    # When the Ministry published the prices of a station from the official list
-    updated_at: dict[str, datetime] = field(default_factory=dict)
-    # All stations of the municipalities of the zones
-    municipalities: dict[str, list[Station]] = field(default_factory=dict)
+    # Stations of each zone selling its fuel, by zone subentry id
+    zones: dict[str, list[Station]] = field(default_factory=dict)
 
 
 def removed_issue_id(subentry: ConfigSubentry) -> str:
@@ -70,108 +71,76 @@ class GeoportalGasolinerasCoordinator(DataUpdateCoordinator[GeoportalGasolineras
             update_interval=SCAN_INTERVAL,
         )
         self.client = PreciosCarburantes(session=async_get_clientsession(hass))
-        # Municipalities whose last request failed, to log outages and recoveries once
-        self._unavailable: set[str] = set()
+        # If the last update failed, to log outages and recoveries once
+        self._unavailable = False
         # Consecutive updates in which each station was missing, by subentry id
         self._misses: dict[str, int] = {}
 
     @override
     async def _async_update_data(self) -> GeoportalGasolinerasData:
-        """Fetch the stations, one request per municipality.
+        """Fetch every station and zone, all at once.
 
-        Stations added by code have no municipality; they are read from the
-        Geoportal web, which also lists stations with restricted sales. A station
-        that cannot be fetched is left out, so only its entities become unavailable.
+        A station or zone that cannot be fetched is left out, so only its
+        entities become unavailable.
         """
         entry = self.config_entry
         stations = entry.get_subentries_of_type(SUBENTRY_TYPE_STATION)
         zones = entry.get_subentries_of_type(SUBENTRY_TYPE_ZONE)
-        by_municipality: defaultdict[str, list[ConfigSubentry]] = defaultdict(list)
-        by_code: list[ConfigSubentry] = []
-        for subentry in stations:
-            if municipality_id := subentry.data.get(CONF_MUNICIPALITY_ID):
-                by_municipality[municipality_id].append(subentry)
-            else:
-                by_code.append(subentry)
-        zone_municipalities = {zone.data[CONF_MUNICIPALITY_ID] for zone in zones}
+        results = await asyncio.gather(
+            *(
+                self.client.get_station_by_id(subentry.data[CONF_STATION_ID])
+                for subentry in stations
+            ),
+            *(
+                self.client.get_stations(
+                    zone.data[CONF_PROVINCE_ID],
+                    zone.data[CONF_MUNICIPALITY_ID],
+                    FuelType[zone.data[CONF_FUEL].upper()],
+                )
+                for zone in zones
+            ),
+            return_exceptions=True,
+        )
 
         data = GeoportalGasolinerasData()
-        requests = failed = 0
-        for municipality_id in by_municipality.keys() | zone_municipalities:
-            requests += 1
-            try:
-                result = await self.client.get_stations_by_municipality(municipality_id)
-            except PreciosCarburantesError as err:
-                if municipality_id not in self._unavailable:
-                    self._unavailable.add(municipality_id)
-                    _LOGGER.info(
-                        "Prices of municipality %s are unavailable, trying the "
-                        "Geoportal website for its stations: %s",
-                        municipality_id,
-                        err,
-                    )
-                if not await self._async_fallback(
-                    by_municipality.get(municipality_id, []), data
-                ):
-                    failed += 1
-                continue
-            if municipality_id in self._unavailable:
-                self._unavailable.discard(municipality_id)
-                _LOGGER.info(
-                    "Prices of municipality %s are available again", municipality_id
-                )
-            listed = {station.id: station for station in result.stations}
-            if municipality_id in zone_municipalities:
-                data.municipalities[municipality_id] = result.stations
-            for subentry in by_municipality.get(municipality_id, []):
-                station_id = subentry.data[CONF_STATION_ID]
-                if station := listed.get(station_id):
-                    data.stations[station_id] = station
-                    data.updated_at[station_id] = result.updated_at
-                self._update_removed_issue(subentry, missing=station is None)
-        for subentry in by_code:
-            requests += 1
-            station_id = subentry.data[CONF_STATION_ID]
-            try:
-                data.stations[station_id] = await self.client.get_station_by_id(
-                    station_id
-                )
-            except PreciosCarburantesNotFoundError:
+        failed = 0
+        for subentry, result in zip(stations, results[: len(stations)], strict=True):
+            if isinstance(result, PreciosCarburantesNotFoundError):
                 self._update_removed_issue(subentry, missing=True)
-            except PreciosCarburantesError as err:
-                _LOGGER.debug("Cannot fetch station %s: %s", station_id, err)
+            elif isinstance(result, PreciosCarburantesError):
+                _LOGGER.debug("Cannot fetch %s: %s", subentry.title, result)
                 failed += 1
+            elif isinstance(result, BaseException):
+                raise result
             else:
+                data.stations[subentry.data[CONF_STATION_ID]] = result
                 self._update_removed_issue(subentry, missing=False)
+        for zone, result in zip(zones, results[len(stations) :], strict=True):
+            if isinstance(result, PreciosCarburantesError):
+                _LOGGER.debug("Cannot fetch %s: %s", zone.title, result)
+                failed += 1
+            elif isinstance(result, BaseException):
+                raise result
+            else:
+                # Like the stations people can use: only public sales
+                data.zones[zone.subentry_id] = [
+                    station
+                    for station in result
+                    if station.sale_type is SaleType.PUBLIC
+                ]
 
-        if failed and failed == requests:
+        if failed and failed == len(results):
+            if not self._unavailable:
+                self._unavailable = True
+                _LOGGER.info("The Geoportal cannot be reached")
             raise UpdateFailed(
                 translation_domain=DOMAIN,
                 translation_key="cannot_connect",
             )
+        if self._unavailable:
+            self._unavailable = False
+            _LOGGER.info("The Geoportal can be reached again")
         return data
-
-    async def _async_fallback(
-        self, subentries: list[ConfigSubentry], data: GeoportalGasolinerasData
-    ) -> bool:
-        """Read stations one by one from the Geoportal website.
-
-        Used while the Ministry's service is down. Return if any station was
-        fetched. Zones cannot be filled this way, and missing stations are not
-        taken for closed ones.
-        """
-        fetched = False
-        for subentry in subentries:
-            station_id = subentry.data[CONF_STATION_ID]
-            try:
-                data.stations[station_id] = await self.client.get_station_by_id(
-                    station_id
-                )
-            except PreciosCarburantesError as err:
-                _LOGGER.debug("Cannot fetch station %s: %s", station_id, err)
-            else:
-                fetched = True
-        return fetched
 
     def _update_removed_issue(self, subentry: ConfigSubentry, *, missing: bool) -> None:
         """Offer to delete a station that has not been listed for a while."""

@@ -225,9 +225,6 @@
             },
             "renewable_gasoline": {
                 "name": "Renewable gasoline"
-            },
-            "updated_at": {
-                "name": "Prices updated"
             }
         }
     },
@@ -247,7 +244,7 @@
                 },
                 "step": {
                     "confirm": {
-                        "description": "The fuel station {name} is no longer listed by the Ministry; it may have closed. Select **Submit** to remove it.",
+                        "description": "The fuel station {name} is no longer listed on the Geoportal; it may have closed. Select **Submit** to remove it.",
                         "title": "Fuel station {name} is no longer listed"
                     }
                 }

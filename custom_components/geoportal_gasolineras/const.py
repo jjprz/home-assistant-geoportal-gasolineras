@@ -14,8 +14,8 @@ CONF_FUEL = "fuel"
 CONF_RADIUS = "radius"
 CONF_SHOW_ON_MAP = "show_on_map"
 
-# Prices are published every 30 minutes
+# How often the prices are read
 SCAN_INTERVAL = timedelta(minutes=30)
 
-ATTRIBUTION = "Data provided by the Spanish Ministry (Geoportal Gasolineras)"
+ATTRIBUTION = "Data provided by Geoportal Gasolineras"
 CONFIGURATION_URL = "https://geoportalgasolineras.es/"

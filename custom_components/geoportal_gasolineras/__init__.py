@@ -2,7 +2,11 @@
 
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers import config_validation as cv, issue_registry as ir
+from homeassistant.helpers import (
+    config_validation as cv,
+    entity_registry as er,
+    issue_registry as ir,
+)
 from homeassistant.helpers.typing import ConfigType
 
 from .const import DOMAIN
@@ -29,6 +33,7 @@ async def async_setup_entry(
 ) -> bool:
     """Set up the fuel stations and zones of the config entry."""
     _async_remove_stale_issues(hass, entry)
+    _async_remove_updated_at_sensors(hass, entry)
     coordinator = GeoportalGasolinerasCoordinator(hass, entry)
     await coordinator.async_config_entry_first_refresh()
     entry.runtime_data = coordinator
@@ -49,6 +54,16 @@ def _async_remove_stale_issues(
             and issue_id not in current
         ):
             ir.async_delete_issue(hass, DOMAIN, issue_id)
+
+
+def _async_remove_updated_at_sensors(
+    hass: HomeAssistant, entry: GeoportalGasolinerasConfigEntry
+) -> None:
+    """Delete the "Prices updated" sensors of version 1.1 and earlier."""
+    registry = er.async_get(hass)
+    for entity in er.async_entries_for_config_entry(registry, entry.entry_id):
+        if entity.domain == "sensor" and entity.unique_id.endswith("_updated_at"):
+            registry.async_remove(entity.entity_id)
 
 
 async def _async_update_listener(
