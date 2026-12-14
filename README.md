@@ -24,7 +24,11 @@ Requires Home Assistant 2026.11 or later.
 3. Restart Home Assistant.
 <!-- ha-marketplace:exclude-end -->
 
-Then go to **Settings** > **Devices & services** > **Add integration** and search for **Spain fuel prices**. This creates a single entry; add your fuel stations and zones to it.
+Then add it with this button, or go to **Settings** > **Devices & services** > **Add integration** and search for **Spain fuel prices**:
+
+[![Add the integration to your Home Assistant](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=geoportal_gasolineras)
+
+It creates a single entry; add your fuel stations and zones to it.
 
 ## Add a fuel station
 
