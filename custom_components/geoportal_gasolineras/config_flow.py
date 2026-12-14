@@ -377,16 +377,26 @@ class StationSubentryFlow(_LocationSubentryFlow):
             ),
         )
 
-    def _sold_fuels(self, subentry: ConfigSubentry) -> list[str]:
-        """Return the fuels the station sells, and those chosen, in list order."""
-        names = set(subentry.data.get(CONF_FUELS, []))
+    async def _async_sold_fuels(self, subentry: ConfigSubentry) -> list[str] | None:
+        """Return the fuels the station sells, and those chosen, in list order.
+
+        From the last update, or from the Geoportal while the entry reloads.
+        None if they cannot be known.
+        """
+        station_id: str = subentry.data[CONF_STATION_ID]
         entry = self._get_entry()
+        station = None
         if entry.state is ConfigEntryState.LOADED:
-            station = entry.runtime_data.data.stations.get(
-                subentry.data[CONF_STATION_ID]
-            )
-            if station is not None:
-                names |= {fuel.name.lower() for fuel in station.prices}
+            station = entry.runtime_data.data.stations.get(station_id)
+        if station is None:
+            try:
+                station = await self._client.get_station_by_id(station_id)
+            except PreciosCarburantesError:
+                _LOGGER.debug("Cannot get station %s", station_id, exc_info=True)
+                return None
+        names = set(subentry.data.get(CONF_FUELS, [])) | {
+            fuel.name.lower() for fuel in station.prices
+        }
         return [fuel.name.lower() for fuel in FuelType if fuel.name.lower() in names]
 
     async def async_step_reconfigure(
@@ -394,7 +404,8 @@ class StationSubentryFlow(_LocationSubentryFlow):
     ) -> SubentryFlowResult:
         """Rename the station, show it on the map and set its discount."""
         subentry = self._get_reconfigure_subentry()
-        sold = self._sold_fuels(subentry)
+        if (sold := await self._async_sold_fuels(subentry)) is None:
+            return self.async_abort(reason="cannot_connect")
         errors: dict[str, str] = {}
         if user_input is not None and sold and not user_input.get(CONF_FUELS):
             errors[CONF_FUELS] = "no_fuel"

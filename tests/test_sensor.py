@@ -313,3 +313,25 @@ async def test_choose_fuels(
     await hass.async_block_till_done()
     assert CONF_FUELS not in mock_config_entry.subentries[subentry.subentry_id].data
     assert hass.states.get(premium).state == "1.755"
+
+
+async def test_choose_fuels_while_reloading(
+    hass: HomeAssistant, mock_client: AsyncMock, mock_config_entry: MockConfigEntry
+) -> None:
+    """Test the fuels are asked to the Geoportal when the entry is not loaded."""
+    mock_config_entry.add_to_hass(hass)
+    subentry = next(
+        s for s in mock_config_entry.subentries.values() if s.unique_id == "7370"
+    )
+    result = await mock_config_entry.start_subentry_reconfigure_flow(
+        hass, subentry.subentry_id
+    )
+    options = result["data_schema"].schema[CONF_FUELS].config["options"]
+    assert options == ["diesel_a", "diesel_premium", "gasoline_95_e5"]
+
+    mock_client.get_station_by_id.side_effect = PreciosCarburantesConnectionError
+    result = await mock_config_entry.start_subentry_reconfigure_flow(
+        hass, subentry.subentry_id
+    )
+    assert result["type"] == "abort"
+    assert result["reason"] == "cannot_connect"
