@@ -120,7 +120,7 @@ Prezio bat igotzen edo jaisten ari den ikusteko, erabili **Estatistikak** (adibi
 
 ## Datuak
 
-30 minuturo kontsultatzen dira, gasolindegi bakoitzeko eskaera batekin eta eremu eta erregai bakoitzeko beste batekin, denak batera.
+30 minuturo kontsultatzen dira, gasolindegi bakoitzeko eskaera batekin eta eremu eta erregai bakoitzeko beste batekin, denak batera. Gasolindegi askok egunean hainbat aldiz aldatzen dute prezioa, batez ere gauerdian eta goizean. Geoportalak huts egiten badu, azken prezioak 3 orduz gordetzen dira eta 5 minuturo saiatzen da berriro.
 
 ## Mugak
 
@@ -130,7 +130,7 @@ Prezio bat igotzen edo jaisten ari den ikusteko, erabili **Estatistikak** (adibi
 
 ## Arazoak
 
-- **Ezin da konektatu**: geoportal webgunea batzuetan motel dabil edo erori egiten da. Hurrengo eguneraketan berriro saiatzen da.
+- **Ezin da konektatu**: Geoportal webgunea batzuetan motel dabil edo erori egiten da. Azken prezioak 3 orduz gordetzen dira eta 5 minuturo saiatzen da berriro.
 - **Gasolindegi bat ez da jada agertzen**: ixten bada edo prezioak argitaratzeari uzten badio, eguneraketa batzuen ondoren abisu bat agertzen da **Ezarpenak** > **Sistema** > **Konponketak** atalean, ezabatzeko.
 - **Prezio-sentsore bat ez dago erabilgarri**: gasolindegiak erregai hori saltzeari utzi dio.
 
