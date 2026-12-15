@@ -1,5 +1,6 @@
 """Tests for setting up Spain fuel prices (Geoportal Gasolineras)."""
 
+from datetime import timedelta
 from unittest.mock import AsyncMock
 
 from aioprecioscarburantes import FuelType, PreciosCarburantesConnectionError, Station
@@ -16,6 +17,7 @@ from custom_components.geoportal_gasolineras.const import (
     CONF_MUNICIPALITY_ID,
     CONF_STATION_ID,
     DOMAIN,
+    SCAN_INTERVAL,
     SUBENTRY_TYPE_STATION,
 )
 
@@ -120,28 +122,39 @@ async def test_outage_logged_once(
     freezer: FrozenDateTimeFactory,
     caplog: pytest.LogCaptureFixture,
 ) -> None:
-    """Test an outage of the Geoportal and its recovery are logged once each."""
+    """Test an outage keeps the prices for 3 hours, retrying every 5 minutes.
+
+    The outage and the recovery are logged once each.
+    """
     mock_config_entry.add_to_hass(hass)
     await hass.config_entries.async_setup(mock_config_entry.entry_id)
+    coordinator = mock_config_entry.runtime_data
     station_by_id = mock_client.get_station_by_id.side_effect
     stations = mock_client.get_stations.side_effect
+    repsol = "sensor.repsol_la_roda_de_andalucia_diesel_a"
 
     mock_client.get_station_by_id.side_effect = PreciosCarburantesConnectionError
     mock_client.get_stations.side_effect = PreciosCarburantesConnectionError
     for _ in range(2):
-        await mock_config_entry.runtime_data.async_refresh()
+        freezer.tick(timedelta(minutes=5))
+        await coordinator.async_refresh()
         await hass.async_block_till_done()
     assert caplog.text.count("The Geoportal cannot be reached") == 1
-    assert (
-        hass.states.get("sensor.repsol_la_roda_de_andalucia_diesel_a").state
-        == "unavailable"
-    )
+    assert hass.states.get(repsol).state == "1.705"
+    assert coordinator.update_interval == timedelta(minutes=5)
+
+    # After 3 hours the prices are too old
+    freezer.tick(timedelta(hours=3))
+    await coordinator.async_refresh()
+    await hass.async_block_till_done()
+    assert hass.states.get(repsol).state == "unavailable"
 
     mock_client.get_station_by_id.side_effect = station_by_id
     mock_client.get_stations.side_effect = stations
     await mock_config_entry.runtime_data.async_refresh()
     await hass.async_block_till_done()
     assert "The Geoportal can be reached again" in caplog.text
+    assert coordinator.update_interval == SCAN_INTERVAL
     assert (
         hass.states.get("sensor.repsol_la_roda_de_andalucia_diesel_a").state == "1.705"
     )

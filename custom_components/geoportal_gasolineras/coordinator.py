@@ -3,9 +3,9 @@
 import asyncio
 from collections.abc import Iterable
 from dataclasses import dataclass, field
-from datetime import timedelta
+from datetime import datetime, timedelta
 import logging
-from typing import override
+from typing import Any, override
 
 from aioprecioscarburantes import (
     FuelType,
@@ -52,6 +52,11 @@ _LOGGER = logging.getLogger(__name__)
 # A station must be missing this many updates in a row (1.5 hours) before the
 # repair issue is raised, so a hiccup of the Geoportal is not taken for a closure
 MISSES_BEFORE_ISSUE = 3
+
+# Prices rarely change within a few hours: when the Geoportal fails, the last
+# ones are kept this long, and it is asked again after a few minutes
+KEEP_PRICES_FOR = timedelta(hours=3)
+RETRY_INTERVAL = timedelta(minutes=5)
 
 # A zone that follows someone is updated when they move a quarter of its radius,
 # at most this often
@@ -175,6 +180,8 @@ class GeoportalGasolinerasCoordinator(DataUpdateCoordinator[GeoportalGasolineras
         self._unavailable = False
         # Consecutive updates in which each station was missing, by subentry id
         self._misses: dict[str, int] = {}
+        # When each station and zone was last fetched, and its data
+        self._fetched: dict[tuple[str, ...], tuple[datetime, Any]] = {}
         # Stations found by distance, to name the cheapest without asking again
         self._cache: dict[str, Station] = {}
         # When a zone that follows someone was last updated because they moved
@@ -201,41 +208,62 @@ class GeoportalGasolinerasCoordinator(DataUpdateCoordinator[GeoportalGasolineras
         )
 
         data = GeoportalGasolinerasData()
-        failed = 0
+        now = dt_util.utcnow()
+        failed = kept = 0
         for subentry, result in zip(stations, results[: len(stations)], strict=True):
+            station_id: str = subentry.data[CONF_STATION_ID]
             if isinstance(result, PreciosCarburantesNotFoundError):
                 self._update_removed_issue(subentry, missing=True)
             elif isinstance(result, PreciosCarburantesError):
                 _LOGGER.debug("Cannot fetch %s: %s", subentry.title, result)
                 failed += 1
+                if (previous := self._kept(("station", station_id), now)) is not None:
+                    data.stations[station_id] = previous
+                    kept += 1
             elif isinstance(result, BaseException):
                 raise result
             else:
-                data.stations[subentry.data[CONF_STATION_ID]] = result
+                data.stations[station_id] = result
+                self._fetched[("station", station_id)] = (now, result)
                 self._update_removed_issue(subentry, missing=False)
         for (zone, fuel), result in zip(
             zone_fuels_list, results[len(stations) :], strict=True
         ):
+            key = ("zone", zone.subentry_id, fuel)
             if isinstance(result, PreciosCarburantesError):
                 _LOGGER.debug("Cannot fetch %s (%s): %s", zone.title, fuel, result)
                 failed += 1
+                if (previous := self._kept(key, now)) is not None:
+                    data.zones.setdefault(zone.subentry_id, {})[fuel] = previous
+                    kept += 1
             elif isinstance(result, BaseException):
                 raise result
             elif result is not None:
                 data.zones.setdefault(zone.subentry_id, {})[fuel] = result
+                self._fetched[key] = (now, result)
 
+        # After a failure, try again soon; prices are kept meanwhile
+        self.update_interval = RETRY_INTERVAL if failed else SCAN_INTERVAL
         if failed and failed == len(results):
             if not self._unavailable:
                 self._unavailable = True
                 _LOGGER.info("The Geoportal cannot be reached")
-            raise UpdateFailed(
-                translation_domain=DOMAIN,
-                translation_key="cannot_connect",
-            )
-        if self._unavailable:
+            if not kept:
+                raise UpdateFailed(
+                    translation_domain=DOMAIN,
+                    translation_key="cannot_connect",
+                )
+        elif self._unavailable:
             self._unavailable = False
             _LOGGER.info("The Geoportal can be reached again")
         return data
+
+    def _kept(self, key: tuple[str, ...], now: datetime) -> Any:
+        """Return the last data of a station or zone, while not too old."""
+        if (fetched := self._fetched.get(key)) is None:
+            return None
+        when, value = fetched
+        return value if now - when < KEEP_PRICES_FOR else None
 
     @callback
     def async_follow_zone_entities(self) -> None:

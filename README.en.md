@@ -120,7 +120,7 @@ To see whether a price goes up or down, use the **Statistics** helper (for examp
 
 ## Data updates
 
-Every 30 minutes, with one request per station and one per zone and fuel, all at the same time.
+Every 30 minutes, with one request per station and one per zone and fuel, all at the same time. Many stations change their prices several times a day, mostly at midnight and in the morning. If the Geoportal fails, the last prices are kept for up to 3 hours and it is asked again every 5 minutes.
 
 ## Known limitations
 
@@ -130,7 +130,7 @@ Every 30 minutes, with one request per station and one per zone and fuel, all at
 
 ## Troubleshooting
 
-- **Cannot connect**: the Geoportal website is sometimes slow or down. The integration tries again on the next update.
+- **Cannot connect**: the Geoportal website is sometimes slow or down. The last prices are kept for up to 3 hours and it is asked again every 5 minutes.
 - **A station is no longer listed**: if it closes or stops publishing prices, after a few updates a repair issue appears in **Settings** > **System** > **Repairs** to remove it.
 - **A price sensor is unavailable**: the station stopped selling that fuel.
 

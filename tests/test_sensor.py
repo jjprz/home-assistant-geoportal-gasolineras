@@ -1,6 +1,7 @@
 """Tests for the Spain fuel prices (Geoportal Gasolineras) sensors."""
 
 from dataclasses import replace
+from datetime import timedelta
 from unittest.mock import AsyncMock, patch
 
 from aioprecioscarburantes import FuelType, PreciosCarburantesConnectionError, Station
@@ -127,7 +128,7 @@ async def test_updates(
     assert hass.states.get(REPSOL_E5).state == "1.499"
     assert hass.states.get("sensor.repsol_la_roda_de_andalucia_lpg").state == "0.999"
 
-    # The cooperative cannot be fetched: only its entities become unavailable
+    # The cooperative cannot be fetched: its last prices are kept for 3 hours
     async def cooperative_fails(station_id: str) -> Station:
         if station_id == "9683":
             raise PreciosCarburantesConnectionError
@@ -135,12 +136,16 @@ async def test_updates(
 
     mock_client.get_station_by_id.side_effect = cooperative_fails
     await _tick(hass, mock_config_entry)
+    assert hass.states.get(COOPERATIVA_DIESEL_B).state == "1.477"
+    freezer.tick(timedelta(hours=3))
+    await _tick(hass, mock_config_entry)
     assert hass.states.get(COOPERATIVA_DIESEL_B).state == STATE_UNAVAILABLE
     assert hass.states.get(REPSOL_E5).state == "1.499"
 
-    # Nothing can be fetched
+    # Nothing can be fetched, and the last prices are too old
     mock_client.get_station_by_id.side_effect = PreciosCarburantesConnectionError
     mock_client.get_stations.side_effect = PreciosCarburantesConnectionError
+    freezer.tick(timedelta(hours=3))
     await _tick(hass, mock_config_entry)
     assert hass.states.get(REPSOL_E5).state == STATE_UNAVAILABLE
 

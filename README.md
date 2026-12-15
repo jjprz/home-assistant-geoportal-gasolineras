@@ -120,7 +120,7 @@ Para ver si un precio sube o baja, usa los ayudantes **Estadísticas** (por ejem
 
 ## Datos
 
-Se consultan cada 30 minutos, con una petición por gasolinera y otra por zona y combustible, todas a la vez.
+Se consultan cada 30 minutos, con una petición por gasolinera y otra por zona y combustible, todas a la vez. Muchas gasolineras cambian el precio varias veces al día, sobre todo a medianoche y por la mañana. Si el Geoportal falla, se mantienen los últimos precios hasta 3 horas y se vuelve a intentar cada 5 minutos.
 
 ## Limitaciones
 
@@ -130,7 +130,7 @@ Se consultan cada 30 minutos, con una petición por gasolinera y otra por zona y
 
 ## Problemas
 
-- **No se puede conectar**: la web del Geoportal a veces va lenta o se cae. Se vuelve a intentar en la siguiente actualización.
+- **No se puede conectar**: la web del Geoportal a veces va lenta o se cae. Se mantienen los últimos precios hasta 3 horas y se vuelve a intentar cada 5 minutos.
 - **Una gasolinera ya no aparece**: si cierra o deja de publicar precios, tras varias actualizaciones sale un aviso en **Ajustes** > **Sistema** > **Reparaciones** para borrarla.
 - **Un sensor de precio no está disponible**: la gasolinera ha dejado de vender ese combustible.
 

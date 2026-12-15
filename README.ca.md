@@ -120,7 +120,7 @@ Per veure si un preu puja o baixa, fes servir els ajudants **Estadístiques** (p
 
 ## Dades
 
-Es consulten cada 30 minuts, amb una petició per benzinera i una altra per zona i combustible, totes alhora.
+Es consulten cada 30 minuts, amb una petició per benzinera i una altra per zona i combustible, totes alhora. Moltes benzineres canvien el preu diverses vegades al dia, sobretot a mitjanit i al matí. Si el Geoportal falla, es mantenen els últims preus fins a 3 hores i es torna a provar cada 5 minuts.
 
 ## Limitacions
 
@@ -130,7 +130,7 @@ Es consulten cada 30 minuts, amb una petició per benzinera i una altra per zona
 
 ## Problemes
 
-- **No es pot connectar**: el web del Geoportal de vegades va lent o cau. Es torna a provar a la següent actualització.
+- **No es pot connectar**: el web del Geoportal de vegades va lent o cau. Es mantenen els últims preus fins a 3 hores i es torna a provar cada 5 minuts.
 - **Una benzinera ja no apareix**: si tanca o deixa de publicar preus, després de diverses actualitzacions surt un avís a **Configuració** > **Sistema** > **Reparacions** per esborrar-la.
 - **Un sensor de preu no està disponible**: la benzinera ha deixat de vendre aquest combustible.
 
