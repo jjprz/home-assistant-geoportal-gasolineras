@@ -1,4 +1,6 @@
 pytest-homeassistant-custom-component==0.13.375
+# 10 removed recover_adapter, which the test plugin above patches
+habluetooth<10
 aioprecioscarburantes==0.9.0
 pytest-cov
 ruff
